@@ -9,15 +9,57 @@ const store = {
   get(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } },
   set(key, v) { localStorage.setItem(key, JSON.stringify(v)); },
 };
-const cartCount = () => store.get("cart", []).reduce((s, i) => s + i.qty, 0);
-function addToCart(id, qty = 1) {
-  const cart = store.get("cart", []);
+// ----- 장바구니 (이 브라우저에 저장) -----
+const MAX_QTY = 99;
+const getCart = () => store.get("cart", []).filter((i) => byId(i.id) && i.qty > 0);
+const cartCount = () => getCart().reduce((s, i) => s + i.qty, 0);
+function saveCart(cart) {
+  store.set("cart", cart.map((i) => ({ id: i.id, qty: Math.min(MAX_QTY, Math.max(1, Math.floor(i.qty) || 1)) })));
+  updateCartBadge();
+}
+function updateCartBadge() {
+  const n = cartCount();
+  document.querySelectorAll(".cart-count").forEach((el) => (el.textContent = n));
+}
+function addToCart(id, qty = 1, { silent = false } = {}) {
+  const cart = getCart();
   const found = cart.find((i) => i.id === id);
   found ? (found.qty += qty) : cart.push({ id, qty });
-  store.set("cart", cart);
-  document.querySelectorAll(".cart-count").forEach((el) => (el.textContent = cartCount()));
-  toast("장바구니에 담았어요");
+  saveCart(cart);
+  if (!silent) cartAddedLayer(byId(id));
 }
+// 담은 뒤 '쇼핑 계속하기 / 장바구니 보기'
+function cartAddedLayer(p) {
+  document.querySelector(".cart-layer")?.remove();
+  const el = document.createElement("div");
+  el.className = "cart-layer";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", "장바구니 담기 완료");
+  el.innerHTML = `
+    <div class="cart-layer-box">
+      <p class="cart-layer-title">장바구니에 담았어요</p>
+      <div class="cart-layer-item"><img src="${p.image}" alt=""><span>${esc(p.name)}</span></div>
+      <div class="cart-layer-btns">
+        <button class="btn-line" data-act="close">CONTINUE SHOPPING</button>
+        <a class="btn-dark" href="cart.html">VIEW CART</a>
+      </div>
+    </div>`;
+  el.onclick = (e) => { if (e.target === el || e.target.dataset.act === "close") el.remove(); };
+  document.addEventListener("keydown", function onKey(e) { if (e.key === "Escape") { el.remove(); document.removeEventListener("keydown", onKey); } });
+  document.body.appendChild(el);
+  el.querySelector("[data-act=close]").focus();
+}
+// 합계: 배송비가 정해지지 않았으면(null) '별도 안내'
+function cartTotals(lines) {
+  const subtotal = lines.reduce((s, i) => s + i.product.price * i.qty, 0);
+  const fee = SHOP.shippingFee;
+  const free = SHOP.freeShippingOver != null && subtotal >= SHOP.freeShippingOver;
+  const shipping = fee == null ? null : subtotal === 0 || free ? 0 : fee;
+  return { subtotal, shipping, total: subtotal + (shipping || 0) };
+}
+// 다른 탭에서 장바구니가 바뀌면 개수 맞추기
+addEventListener("storage", (e) => { if (e.key === "cart") updateCartBadge(); });
+
 function toast(msg) {
   let t = document.querySelector(".toast");
   if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
@@ -90,7 +132,7 @@ function renderHeader() {
       <li><a ${instaAttrs()} class="insta-link" aria-label="인스타그램">${icon.insta}</a></li>
       <li class="pc-only"><a href="login.html" class="acc-login">LOGIN</a></li>
       <li class="pc-only"><a href="join.html" class="acc-join">JOIN</a></li>
-      <li><a href="#" data-soon="장바구니" class="cart-link"><span class="pc-only">CART</span><span class="m-only">${icon.cart}</span><span class="cart-count">${cartCount()}</span></a></li>
+      <li><a href="cart.html" class="cart-link"><span class="pc-only">CART</span><span class="m-only">${icon.cart}</span><span class="cart-count">${cartCount()}</span></a></li>
       <li class="pc-only"><a href="#" data-soon="주문 조회">ORDER</a></li>
       <li class="pc-only"><a href="mypage.html" class="acc-my">MY SHOP</a></li>
     </ul>
@@ -284,11 +326,11 @@ function renderDetail() {
     </div>`;
   const input = el.querySelector(".qty input");
   const total = el.querySelector(".detail-total strong");
-  const update = () => { input.value = Math.max(1, Math.floor(+input.value) || 1); total.textContent = won(p.price * input.value); };
+  const update = () => { input.value = Math.min(MAX_QTY, Math.max(1, Math.floor(+input.value) || 1)); total.textContent = won(p.price * input.value); };
   el.querySelectorAll(".qty button").forEach((b) => (b.onclick = () => { input.value = +input.value + +b.dataset.q; update(); }));
   input.onchange = update;
   el.querySelector(".add-cart").onclick = () => addToCart(p.id, +input.value);
-  el.querySelector(".buy").onclick = () => soon("결제");
+  el.querySelector(".buy").onclick = () => { addToCart(p.id, +input.value, { silent: true }); location.href = "cart.html"; };
   renderGrid("related", PRODUCTS.filter((x) => x.id !== p.id && x.category === p.category)
     .concat(PRODUCTS.filter((x) => x.id !== p.id && x.category !== p.category)).slice(0, 3));
 }

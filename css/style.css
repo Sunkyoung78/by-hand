@@ -240,3 +240,58 @@ body.is-listing .home-only { display: none; }
 .my-bottom { margin-top: 40px; }
 .my-bottom button { width: 100%; }
 .drawer-account { margin-bottom: 28px; }
+
+/* ===== 장바구니 ===== */
+.cart-page { max-width: 760px; margin: 0 auto; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: #555; }
+.check input { width: 15px; height: 15px; accent-color: var(--accent); }
+.check span { color: var(--muted); }
+.cart-head { display: flex; justify-content: space-between; align-items: center; padding: 0 0 12px; border-bottom: 1px solid var(--text-dark); font-size: 12px; }
+.cart-head-btns { display: flex; gap: 6px; }
+.cart-head-btns button { height: 28px; padding: 0 12px; border: 1px solid #ddd; font-size: 11px; color: #666; background: #fff; }
+.cart-head-btns button:hover:not(:disabled) { border-color: var(--text-dark); color: var(--text-dark); }
+.cart-head-btns button:disabled { color: #ccc; }
+.cart-item { display: grid; grid-template-columns: 24px 90px 1fr auto 28px; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cart-thumb img { width: 90px; height: 90px; object-fit: cover; display: block; }
+.cart-name { color: var(--text-strong); font-size: 13px; }
+.cart-unit { margin: 4px 0 10px; font-size: 12px; color: #999; }
+.qty button:disabled { color: #ddd; }
+.cart-line-price { font-size: 14px; color: var(--text-strong); font-weight: 700; text-align: right; }
+.cart-remove { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.cart-remove svg { width: 14px; height: 14px; fill: none; stroke: #aaa; stroke-width: 1.5; }
+.cart-remove:hover svg { stroke: var(--text-dark); }
+.cart-sum { margin: 26px 0 0; padding: 18px 20px; background: var(--side-bg); font-size: 12px; }
+.cart-sum > div { display: flex; justify-content: space-between; padding: 5px 0; color: #777; }
+.cart-sum dd { color: #555; }
+.cart-sum .cart-sum-total { margin-top: 8px; padding-top: 12px; border-top: 1px solid #e3e3e3; color: var(--text-dark); }
+.cart-sum .cart-sum-total dd { font-size: 18px; font-weight: 700; color: var(--text-strong); }
+.cart-sum small { font-size: 11px; font-weight: 400; color: #999; }
+.cart-note { margin-top: 10px; text-align: right; font-size: 11px; color: #999; }
+.cart-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 24px; }
+.cart-btns a, .cart-empty a { display: flex; align-items: center; justify-content: center; }
+.cart-btns .btn-dark:disabled { background: #ccc; cursor: default; }
+.cart-empty { text-align: center; padding: 50px 0 30px; color: #999; }
+.cart-empty a { display: inline-flex; margin-top: 20px; padding: 0 40px; }
+
+/* 담기 완료 레이어 */
+.cart-layer { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.cart-layer-box { width: 100%; max-width: 360px; background: #fff; padding: 28px 24px 24px; text-align: center; }
+.cart-layer-title { font-size: 13px; color: var(--text-strong); }
+.cart-layer-item { display: flex; align-items: center; gap: 12px; margin: 18px 0 22px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; color: #555; }
+.cart-layer-item img { width: 56px; height: 56px; object-fit: cover; }
+.cart-layer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cart-layer-btns a { display: flex; align-items: center; justify-content: center; }
+.cart-layer-btns .btn-dark, .cart-layer-btns .btn-line { font-size: 10px; letter-spacing: .1em; }
+
+@media (max-width: 1024px) {
+  .cart-page { padding-left: 8px; padding-right: 8px; }
+  .cart-item { grid-template-columns: 22px 72px 1fr 24px; grid-template-areas: "c t i x" "c t p x"; row-gap: 4px; gap: 4px 12px; }
+  .cart-item .check { grid-area: c; }
+  .cart-thumb { grid-area: t; }
+  .cart-thumb img { width: 72px; height: 72px; }
+  .cart-info { grid-area: i; }
+  .cart-line-price { grid-area: p; text-align: left; }
+  .cart-remove { grid-area: x; align-self: start; }
+  .cart-btns { grid-template-columns: 1fr; }
+  .cart-btns .btn-dark { order: -1; }
+}

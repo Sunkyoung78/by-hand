@@ -11,7 +11,8 @@ HTML/CSS/JS로만 만든 정적 사이트예요. 빌드 과정이 없고, GitHub
 | `index.html` | 메인 페이지 (첫 화면 사진, 베스트, 전체 상품·카테고리·검색·정렬, 갤러리) |
 | `product.html` | 상품 상세 페이지 (`product.html?id=p01`) |
 | `js/products.js` | **쇼핑몰 정보·상품·카테고리·배너 데이터 (주로 여기만 고치면 됩니다)** |
-| `js/main.js` | 헤더, 푸터, 상품 카드, 장바구니 동작 |
+| `js/main.js` | 헤더, 푸터, 상품 카드, 장바구니 담기·개수 |
+| `cart.html`, `js/cart.js` | 장바구니 페이지 (수량 변경, 선택·전체 삭제, 합계) |
 | `js/auth.js` | 로그인·회원가입·비밀번호 찾기·마이페이지 (Supabase) |
 | `login.html` `join.html` `reset.html` `mypage.html` | 회원 페이지 |
 | `assets/vendor/` | Supabase 공식 라이브러리 (MIT) |
@@ -62,9 +63,15 @@ SMTP를 연결한 뒤에는 "Confirm email"을 다시 켜는 걸 권장해요. �
 회원 정보(이름·이메일)는 Supabase의 Authentication → Users에서 볼 수 있어요.
 가입 화면의 개인정보 수집·이용 동의 문구는 실제 개인정보처리방침에 맞게 확인해 주세요.
 
+## 장바구니
+- 상세 페이지 **ADD TO CART** → '쇼핑 계속하기 / 장바구니 보기' 창, **BUY NOW** → 담고 바로 장바구니로 이동
+- 담긴 상품은 방문자 브라우저(localStorage)에 저장돼요. 로그인 없이 쓸 수 있고, 다른 기기와는 공유되지 않아요.
+- 배송비: `js/products.js`의 `SHOP.shippingFee`(예: `3000`)와 `SHOP.freeShippingOver`(예: `50000`)를 넣으면 합계에 반영돼요. `null`이면 '주문 시 안내 / 배송비 별도'로 보여요.
+- **ORDER** 버튼은 결제 기능을 붙이기 전까지 '준비 중' 안내만 띄워요. (결제 작업은 `wip/card-payment` 브랜치에 보관 중)
+
 ## 아직 채워야 할 것
 
 - 상품 설명 (`desc`): 사진을 보고 쓴 초안이라 소재·크기 등을 확인해 주세요
-- 배송비 안내 (`SHOP.shippingInfo`), 인스타그램 계정 (`SHOP.instagram`, 위 설명 참고)
+- 배송비 안내 (`SHOP.shippingInfo`, `SHOP.shippingFee`, `SHOP.freeShippingOver`), 인스타그램 계정 (`SHOP.instagram`, 위 설명 참고)
 - 푸터의 대표자, 주소, 사업자등록번호, 통신판매업 신고번호, 연락처, 계좌 (지금은 `(입력 예정)`)
-- 장바구니와 찜은 방문자 브라우저에만 저장돼요. 실제 결제 기능은 없습니다.
+- 장바구니는 방문자 브라우저에만 저장돼요. 실제 결제 기능은 아직 없습니다.
