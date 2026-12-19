@@ -38,7 +38,11 @@ HTML/CSS/JS로만 만든 정적 사이트예요. 빌드 과정이 없고, GitHub
 
 ## 로그인 (Supabase) 설정
 
-로그인·회원가입 화면은 만들어 두었고, Supabase 프로젝트를 연결하면 바로 동작해요. 연결 전에는 '회원 기능은 준비 중이에요'가 보여요.
+로그인은 Supabase 프로젝트(`jluvzqubjdvyqxkcrfcu`)에 연결돼 있어요. 사이트 주소·돌아올 주소·비밀번호 최소 8자는 설정을 마쳤어요.
+
+⚠️ Supabase 무료 기본 메일은 **프로젝트 팀원 이메일로만** 발송돼요. 일반 손님이 가입 인증 메일과 비밀번호 재설정 메일을 받으려면 아래 5번의 SMTP 연결이 필요해요. (메일 문구를 한국어로 바꾸는 것도 SMTP를 연결해야 가능해요)
+
+아래는 처음부터 다시 설정할 때의 순서예요.
 
 1. https://supabase.com 에서 가입하고 **New project**를 만들어요. (Region은 Seoul 추천, 무료 플랜으로 충분해요)
 2. **Project Settings → API(Data API)** 에서 두 값을 복사해 `js/products.js`의 `AUTH`에 넣어요.

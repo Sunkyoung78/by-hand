@@ -14,8 +14,8 @@ window.SHOP = {
 // anonKey(publishable key)는 공개돼도 괜찮은 키예요. 'service_role'(secret) 키는 절대 넣지 마세요.
 // 비워 두면 로그인 화면에 '준비 중' 안내가 떠요. 자세한 설정은 README의 '로그인' 부분을 보세요.
 window.AUTH = {
-  supabaseUrl: "",  // 예: "https://abcdefghijk.supabase.co"
-  anonKey: "",      // 예: "eyJhbGciOi..." 또는 "sb_publishable_..."
+  supabaseUrl: "https://jluvzqubjdvyqxkcrfcu.supabase.co",  // 예: "https://abcdefghijk.supabase.co"
+  anonKey: "sb_publishable_0qGSkLOel6WJOlPV5AxmxA_5tvHAc_7",      // 예: "eyJhbGciOi..." 또는 "sb_publishable_..."
 };
 
 // ===== 인스타그램 게시물 =====

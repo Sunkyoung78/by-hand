@@ -43,6 +43,7 @@ function authError(e) {
     [/rate limit|too many requests|for security purposes/i, "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."],
     [/invalid email|unable to validate email/i, "이메일 주소 형식을 확인해 주세요."],
     [/same.*password|different from the old/i, "새 비밀번호가 지금 비밀번호와 같아요."],
+    [/not authorized|error sending|sending (confirmation|recovery)/i, "지금은 인증 메일을 보낼 수 없어요. 잠시 후 다시 시도하시거나 판매자에게 문의해 주세요."],
     [/failed to fetch|network/i, "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."],
   ];
   const hit = map.find(([re]) => re.test(m));
