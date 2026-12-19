@@ -2,9 +2,19 @@
 window.SHOP = {
   name: "By Hand",
   tagline: "핸드메이드 소품샵",
-  instagram: "", // 예: "byhand_official" (비워 두면 '입력 예정'으로 표시)
+  // 인스타그램 아이디 (@ 빼고). 예: "byhand_official"
+  // 넣으면 헤더·푸터의 인스타그램 아이콘, 'Follow' 버튼, 사진 링크가 이 계정으로 연결돼요.
+  instagram: "",
   shippingInfo: "(입력 예정)", // 예: "3,000원 (50,000원 이상 무료)"
 };
+
+// ===== 인스타그램 게시물 =====
+// 메인 'Instagram' 칸에 보여 줄 게시물 주소를 넣으면, 인스타그램 공식 임베드로 실제 게시물이 보여요.
+// 게시물 주소는 인스타그램 앱에서 게시물 ⋯ → '링크 복사'로 얻을 수 있어요. (최대 6개 권장, 공개 계정만 가능)
+// 비워 두면 상품 사진으로 채워져요.
+window.INSTAGRAM_POSTS = [
+  // "https://www.instagram.com/p/XXXXXXXXXXX/",
+];
 
 // ===== 카테고리 =====
 window.CATEGORIES = [

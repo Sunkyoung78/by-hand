@@ -28,6 +28,7 @@ const icon = {
   gift: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
   cart: '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>',
+  insta: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
 };
 
@@ -45,6 +46,7 @@ function renderHeader() {
       </a>
       <div class="header-icons">
         <a href="#" aria-label="검색">${icon.search}</a>
+        ${instaUrl() ? `<a href="${instaUrl()}" target="_blank" rel="noopener" aria-label="인스타그램">${icon.insta}</a>` : ""}
         <a href="#" aria-label="마이페이지">${icon.user}</a>
         <a href="#" aria-label="장바구니" class="cart">${icon.cart}<span class="cart-count">${cartCount()}</span></a>
         <span class="lang">🇰🇷 KR ⌄</span>
@@ -103,6 +105,7 @@ function renderFooter() {
     <ul class="footer-links">
       <li><a href="#">회사소개</a></li><li><a href="#">이용약관</a></li>
       <li><a href="#"><strong>개인정보처리방침</strong></a></li><li><a href="#">이용안내</a></li>
+      ${instaUrl() ? `<li><a href="${instaUrl()}" target="_blank" rel="noopener">Instagram</a></li>` : ""}
     </ul>
   </footer>`;
 }
@@ -194,13 +197,36 @@ function renderCarousel(id, list) {
   addEventListener("resize", () => go(0));
 }
 
+const instaUrl = () => (SHOP.instagram ? `https://www.instagram.com/${SHOP.instagram}/` : "");
+
+// 인스타그램: 게시물 주소가 있으면 공식 임베드, 없으면 상품 사진으로 채워요.
 function renderInsta(id) {
   const el = document.getElementById(id);
   const handle = document.getElementById("insta-handle");
-  const url = SHOP.instagram ? `https://www.instagram.com/${SHOP.instagram}/` : "#";
+  const follow = document.getElementById("insta-follow");
+  const url = instaUrl();
   if (handle) handle.textContent = SHOP.instagram ? `@${SHOP.instagram}` : "인스타그램 계정 (입력 예정)";
-  el.innerHTML = PRODUCTS.slice(0, 12).map((p) =>
-    `<li><a href="${SHOP.instagram ? url : `product.html?id=${p.id}`}"><img src="${p.image}" alt="${p.name}" loading="lazy"></a></li>`).join("");
+  if (follow) {
+    follow.hidden = !url;
+    follow.href = url || "#";
+    follow.innerHTML = `${icon.insta} @${SHOP.instagram} 팔로우하기`;
+  }
+  const posts = (window.INSTAGRAM_POSTS || []).filter(Boolean).slice(0, 6);
+  if (posts.length) {
+    el.className = "insta-embeds";
+    el.innerHTML = posts.map((u) =>
+      `<li><blockquote class="instagram-media" data-instgrm-permalink="${u}" data-instgrm-version="14"><a href="${u}" target="_blank" rel="noopener">인스타그램에서 보기</a></blockquote></li>`).join("");
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.instagram.com/embed.js";
+    document.body.appendChild(s);
+    return;
+  }
+  el.innerHTML = PRODUCTS.slice(0, 12).map((p) => {
+    const href = url || `product.html?id=${p.id}`;
+    const ext = url ? ' target="_blank" rel="noopener"' : "";
+    return `<li><a href="${href}"${ext}><img src="${p.image}" alt="${p.name}" loading="lazy">${url ? `<span class="insta-hover">${icon.insta}</span>` : ""}</a></li>`;
+  }).join("");
 }
 
 function renderDetail() {

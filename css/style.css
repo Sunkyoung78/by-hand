@@ -204,3 +204,16 @@ button { font: inherit; cursor: pointer; background: none; border: 0; color: inh
   .banner-imgs { height: 240px; gap: 8px; }
   .banner-imgs.n2 img { height: 100%; }
 }
+
+/* ===== 인스타그램 ===== */
+.insta-grid a { position: relative; }
+.insta-hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 166, 196, .45); opacity: 0; transition: opacity .2s; }
+.insta-hover svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 1.8; }
+.insta-grid a:hover .insta-hover { opacity: 1; }
+.insta-embeds { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(326px, 1fr)); gap: 20px; justify-items: center; }
+.insta-embeds li { width: 100%; max-width: 360px; }
+.insta-embeds .instagram-media { margin: 0 !important; min-width: 0 !important; width: 100% !important; }
+.insta-follow { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; padding: 11px 26px; border-radius: 30px; background: var(--pink); color: #fff; font-size: 14px; font-weight: 700; }
+.insta-follow[hidden] { display: none; }
+.insta-follow svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
+.insta-follow:hover { background: var(--pink-deep); }
