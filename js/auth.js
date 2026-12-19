@@ -71,6 +71,18 @@ async function updateAccountLinks() {
     const li = a.closest("li");
     if (li) li.style.display = user ? "none" : "";
   });
+  // 관리자 계정이면 ADMIN 링크 보이기
+  if (user && !document.body.classList.contains("admin-body")) {
+    try {
+      const { data: isAdmin } = await (await getClient()).rpc("is_admin");
+      if (isAdmin) document.querySelectorAll(".acc-my").forEach((a) => {
+        const li = document.createElement("li");
+        li.className = a.closest("li").className;
+        li.innerHTML = `<a href="admin.html" class="acc-admin">ADMIN</a>`;
+        a.closest("li").after(li);
+      });
+    } catch { /* 링크만 생략 */ }
+  }
 }
 
 // ---------- 공통: 폼 도우미 ----------
@@ -272,8 +284,11 @@ async function renderMypage() {
       <tr><th>가입일</th><td>${joined}</td></tr>
     </table>
 
-    <h3 class="my-sub">ORDER</h3>
-    <p class="empty-note small">주문 내역은 결제 기능을 연결하면 여기에 보여요.</p>
+    <h3 class="my-sub" id="my-orders">ORDER</h3>
+    <div id="my-order-list"><p class="empty-note small">주문 내역을 불러오는 중…</p></div>
+
+    <h3 class="my-sub" id="my-coupons">COUPON</h3>
+    <div id="my-coupon-list"><p class="empty-note small">쿠폰을 불러오는 중…</p></div>
 
     <h3 class="my-sub">MODIFY</h3>
     <form class="auth-form" id="name-form" novalidate>
@@ -287,6 +302,9 @@ async function renderMypage() {
     </form>
 
     <div class="my-bottom"><button class="btn-dark" id="logout">LOGOUT</button></div>`;
+  if (typeof renderMyCoupons === "function") renderMyCoupons(box.querySelector("#my-coupon-list"));
+  if (typeof renderMyOrders === "function") renderMyOrders(box.querySelector("#my-order-list"));
+  if (/^#my-(coupons|orders)$/.test(location.hash)) box.querySelector(location.hash).scrollIntoView();
   const sb = await getClient();
   const nameForm = box.querySelector("#name-form");
   nameForm.onsubmit = async (e) => {

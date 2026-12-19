@@ -214,8 +214,9 @@ body.is-listing .home-only { display: none; }
 .auth-form { display: flex; flex-direction: column; gap: 14px; }
 .auth-form + .auth-form { margin-top: 26px; }
 .auth-form label { display: flex; flex-direction: column; gap: 6px; font-size: 10px; letter-spacing: .12em; color: #888; }
-.auth-form input:not([type=checkbox]) { height: 42px; padding: 0 12px; border: 1px solid #ddd; font: inherit; font-size: 13px; letter-spacing: 0; color: var(--text-strong); background: #fff; }
-.auth-form input:focus { outline: none; border-color: #999; }
+.auth-form input:not([type=checkbox]), .auth-form select { height: 42px; padding: 0 12px; border: 1px solid #ddd; font: inherit; font-size: 13px; letter-spacing: 0; color: var(--text-strong); background: #fff; }
+.auth-form input:focus, .auth-form select:focus { outline: none; border-color: #999; }
+.auth-form input[readonly] { background: #f7f7f7; color: #999; }
 .auth-form .req { color: #c0392b; }
 .form-actions { display: flex; flex-direction: column; margin-top: 6px; }
 .form-actions button { width: 100%; }
@@ -294,4 +295,110 @@ body.is-listing .home-only { display: none; }
   .cart-remove { grid-area: x; align-self: start; }
   .cart-btns { grid-template-columns: 1fr; }
   .cart-btns .btn-dark { order: -1; }
+}
+
+/* ===== 쿠폰 ===== */
+.coupon-page { max-width: 640px; margin: 0 auto; }
+.coupon-login { margin-bottom: 18px; padding: 14px 16px; background: var(--side-bg); font-size: 12px; color: #777; text-align: center; }
+.coupon-login a, .coupon-more a, .text-link, .cart-coupon a { color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px; }
+.coupon-list { display: flex; flex-direction: column; gap: 10px; }
+.coupon { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; border: 1px solid #ddd; background: #fff; }
+.coupon-value { align-self: stretch; display: flex; align-items: center; justify-content: center; padding: 18px 8px; border-right: 1px dashed #ccc; font-size: 18px; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.coupon-body { padding: 16px 18px; font-size: 12px; color: #777; line-height: 1.6; }
+.coupon-body strong { display: block; font-size: 13px; font-weight: 500; color: var(--text-strong); margin-bottom: 2px; }
+.coupon-terms { color: #999; font-size: 11px; }
+.coupon-side { padding: 14px 16px 14px 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+.coupon-btn { height: 34px; padding: 0 16px; background: var(--accent); color: #fff; font-size: 10px; letter-spacing: .14em; white-space: nowrap; }
+.coupon-btn:hover { background: #222; }
+.coupon-btn.done { background: #fff; color: #999; border: 1px solid #ddd; letter-spacing: .04em; cursor: default; }
+.coupon-days { font-size: 11px; color: #999; line-height: 1.5; white-space: nowrap; }
+.coupon-all { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 22px; }
+.coupon-all:has(.btn-line) { grid-template-columns: 1fr 1fr; }
+.coupon-all a { display: flex; align-items: center; justify-content: center; }
+.coupon-all .btn-dark:disabled { background: #ccc; cursor: default; }
+.coupon-guide { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11px; color: #999; line-height: 2; list-style: "· " inside; }
+.coupon-list.small .coupon { grid-template-columns: 84px 1fr auto; }
+.coupon-list.small .coupon-value { font-size: 15px; padding: 12px 6px; }
+.coupon-list.small .coupon-body { padding: 12px 14px; }
+.coupon-off { opacity: .45; }
+.coupon-count { font-size: 12px; color: #777; margin-bottom: 10px; }
+.coupon-count strong { color: var(--text-strong); }
+.coupon-more { margin-top: 12px; font-size: 12px; text-align: right; }
+.coupon-strip { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--line); background: var(--side-bg); font-size: 12px; color: #777; }
+.coupon-strip:hover { border-color: #ccc; }
+.coupon-strip-en { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--text-dark); }
+.coupon-strip-go { font-size: 10px; letter-spacing: .14em; color: var(--text-dark); }
+.is-listing .coupon-strip { display: none; }
+/* 장바구니 쿠폰 선택 */
+.cart-coupon { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 12px; margin-top: 26px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; }
+.cart-coupon-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--text-dark); }
+.cart-coupon select { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #ddd; background: #fff; font: inherit; color: #444; }
+.cart-coupon .muted { color: #999; }
+.cart-coupon-msg { margin-top: 6px; font-size: 11px; color: #c0392b; }
+.cart-coupon-msg.ok { color: #2e7d5b; }
+.cart-coupon + .cart-sum { margin-top: 14px; }
+.cart-sum .cart-sum-discount dd { color: #c0392b; }
+
+@media (max-width: 1024px) {
+  .coupon-page { padding-left: 8px; padding-right: 8px; }
+  .coupon, .coupon-list.small .coupon { grid-template-columns: 78px 1fr; }
+  .coupon-value { font-size: 15px; grid-row: span 2; }
+  .coupon-side { padding: 0 14px 14px; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+  .coupon-all:has(.btn-line) { grid-template-columns: 1fr; }
+  .coupon-strip { margin: 24px 6px 0; flex-wrap: wrap; gap: 4px 12px; text-align: center; }
+  .cart-coupon { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* ===== 주문서 · 주문 상세 ===== */
+.order-page { max-width: 680px; margin: 0 auto; }
+.o-sec { margin-bottom: 34px; }
+.o-sec h3 { display: flex; align-items: baseline; gap: 10px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--text-dark); font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--text-dark); }
+.o-sec h3 span { font-size: 11px; font-weight: 400; letter-spacing: 0; color: #999; }
+.o-items li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.o-items img, .o-items li > span { width: 64px; height: 64px; object-fit: cover; display: block; background: var(--side-bg); }
+.o-items p { color: var(--text-strong); font-size: 13px; }
+.o-items div span { font-size: 12px; color: #999; }
+.o-items strong { color: var(--text-strong); font-size: 13px; }
+.o-same { margin-bottom: 12px; font-size: 12px; }
+.o-zip { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.o-zip .btn-line { height: auto; padding: 0 18px; font-size: 11px; letter-spacing: .04em; }
+.o-select { width: 100%; height: 42px; padding: 0 10px; border: 1px solid #ddd; background: #fff; font: inherit; color: #444; }
+.o-pay { display: flex; flex-wrap: wrap; gap: 8px; }
+.o-pay-opt { flex: 1 1 200px; display: flex; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid #ddd; cursor: pointer; color: #444; }
+.o-pay-opt:has(input:checked) { border-color: var(--text-dark); }
+.o-pay-opt input { accent-color: var(--accent); }
+.o-pay-opt.off { color: #bbb; cursor: default; }
+.o-pay-opt em { font-style: normal; font-size: 11px; padding: 1px 6px; background: #f1f1f1; color: #999; }
+.o-bank { margin-top: 12px; padding: 16px 18px; background: var(--side-bg); font-size: 12px; color: #666; display: flex; flex-direction: column; gap: 10px; }
+.o-bank > p:first-child { font-size: 11px; color: #999; }
+.o-bank strong { color: var(--text-strong); }
+.o-bank label { display: flex; flex-direction: column; gap: 6px; }
+.o-bank input { height: 40px; padding: 0 12px; border: 1px solid #ddd; font: inherit; background: #fff; }
+.o-bank-note { font-size: 11px; color: #999; line-height: 1.7; }
+.o-agree { margin: 18px 0 10px; font-size: 12px; align-items: flex-start; }
+.o-submit { width: 100%; margin-top: 10px; font-size: 13px; letter-spacing: .08em; }
+.o-submit:disabled { background: #999; }
+.o-back { display: block; margin-top: 14px; text-align: center; font-size: 12px; color: #999; }
+.o-pay-guide { margin-bottom: 34px; padding: 24px; border: 1px solid var(--text-dark); }
+.o-pay-title { font-size: 14px; color: var(--text-strong); margin-bottom: 14px; }
+.o-pay-guide dl, .o-dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; font-size: 12px; }
+.o-pay-guide dt, .o-dl dt { color: #999; }
+.o-pay-guide dd, .o-dl dd { color: #555; }
+.o-pay-guide dd.big { font-size: 18px; font-weight: 700; color: var(--text-strong); }
+.o-pay-guide .o-bank-note { margin-top: 14px; }
+.o-st { display: inline-block; padding: 2px 8px; font-size: 11px; border: 1px solid #ddd; color: #666; white-space: nowrap; }
+.o-st-pending { border-color: #e0b354; color: #a87a14; }
+.o-st-paid, .o-st-preparing { border-color: #7aa0c8; color: #3d6c9c; }
+.o-st-shipping { border-color: var(--text-dark); color: var(--text-dark); }
+.o-st-delivered { border-color: #8fbfa3; color: #2e7d5b; }
+.o-st-cancelled, .o-st-refunded { color: #bbb; }
+.my-orders li a { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.my-orders img, .my-orders li a > span { width: 52px; height: 52px; object-fit: cover; display: block; background: var(--side-bg); }
+.my-orders p { color: var(--text-strong); font-size: 13px; }
+.my-orders div span { font-size: 11px; color: #999; }
+.my-orders .r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.my-orders strong { color: var(--text-strong); }
+@media (max-width: 1024px) {
+  .order-page { padding-left: 8px; padding-right: 8px; }
+  .o-pay-guide { padding: 18px 16px; }
 }

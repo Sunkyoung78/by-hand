@@ -93,6 +93,7 @@ function navHtml() {
     <ul class="side-menu">
       <li><a href="index.html#best">BEST</a></li>
       <li><a href="index.html#products">NEW ARRIVALS</a></li>
+      <li><a href="coupon.html">COUPON</a></li>
       <li><a href="index.html#gallery">GALLERY</a></li>
       <li><a ${instaAttrs()}>INSTAGRAM</a></li>
     </ul>
@@ -107,7 +108,7 @@ function infoHtml() {
   return `
     <dl class="side-info">
       <dt>ACCOUNT NO</dt>
-      <dd>(입력 예정)</dd>
+      ${SHOP.bank?.account ? `<dd class="big">${esc(SHOP.bank.account)}</dd><dd>${esc(SHOP.bank.name)} · ${esc(SHOP.bank.holder)}</dd>` : "<dd>(입력 예정)</dd>"}
       <dt>CUSTOMER CENTER</dt>
       <dd class="big">T. (입력 예정)</dd>
       <dd>운영 시간 (입력 예정)</dd>
@@ -133,7 +134,7 @@ function renderHeader() {
       <li class="pc-only"><a href="login.html" class="acc-login">LOGIN</a></li>
       <li class="pc-only"><a href="join.html" class="acc-join">JOIN</a></li>
       <li><a href="cart.html" class="cart-link"><span class="pc-only">CART</span><span class="m-only">${icon.cart}</span><span class="cart-count">${cartCount()}</span></a></li>
-      <li class="pc-only"><a href="#" data-soon="주문 조회">ORDER</a></li>
+      <li class="pc-only"><a href="mypage.html#my-orders">ORDER</a></li>
       <li class="pc-only"><a href="mypage.html" class="acc-my">MY SHOP</a></li>
     </ul>
   </header>
@@ -146,6 +147,7 @@ function renderHeader() {
         <li><a href="login.html" class="acc-login">LOGIN</a></li>
         <li><a href="join.html" class="acc-join">JOIN</a></li>
         <li><a href="mypage.html" class="acc-my">MY SHOP</a></li>
+        <li><a href="mypage.html#my-orders">ORDER</a></li>
       </ul>
       <nav>${navHtml()}</nav>
       ${infoHtml()}
