@@ -240,6 +240,14 @@ body.is-listing .home-only { display: none; }
 .empty-note.small { padding: 14px 0; text-align: left; font-size: 12px; }
 .my-bottom { margin-top: 40px; }
 .my-bottom button { width: 100%; }
+.my-withdraw { margin-top: 18px; text-align: center; font-size: 11px; }
+.my-withdraw a { color: #aaa; text-decoration: underline; text-underline-offset: 3px; }
+.my-withdraw a:hover { color: #666; }
+.auth-form label.check { flex-direction: row; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0; color: #555; }
+.withdraw-info { padding: 16px 18px; background: var(--side-bg); font-size: 12px; color: #666; line-height: 1.7; }
+.withdraw-info p { margin-bottom: 8px; color: var(--text-strong); }
+.withdraw-info ul { padding-left: 16px; list-style: disc; display: flex; flex-direction: column; gap: 4px; }
+.withdraw-info li strong { color: var(--text-strong); font-weight: 500; }
 .drawer-account { margin-bottom: 28px; }
 
 /* ===== 장바구니 ===== */

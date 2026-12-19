@@ -180,7 +180,7 @@ async function renderOrders() {
         <tbody>
           ${list.map((o) => `<tr class="click" data-id="${o.id}">
             <td>${dt(o.created_at)}</td><td class="mono">${esc(o.order_no)}</td>
-            <td>${esc(o.buyer_name || "-")}${o.user_id ? "" : ' <span class="muted">(비회원)</span>'}</td>
+            <td>${esc(o.buyer_name || "-")}${o.user_id ? "" : ' <span class="muted">(탈퇴 회원)</span>'}</td>
             <td>${itemsSummary(o.items)}</td><td class="r">${won(o.total)}</td><td>${statusTag(o.status)}</td>
             <td>${o.tracking_no ? esc(o.carrier || "") + " " + esc(o.tracking_no) : '<span class="muted">-</span>'}</td>
           </tr>`).join("")}
@@ -268,7 +268,11 @@ function openOrder(o, onSaved) {
 const memberView = { q: "" };
 async function renderMembers() {
   loading();
-  const members = await rpc("admin_list_members");
+  const [members, gone] = await Promise.all([
+    rpc("admin_list_members"),
+    sb.from("withdrawals").select("created_at, reason, memo").order("created_at", { ascending: false }).limit(500)
+      .then((r) => (r.error ? [] : r.data)),
+  ]);
   const draw = () => {
     const q = memberView.q.trim().toLowerCase();
     const list = members.filter((m) => !q || [m.name, m.email].some((v) => String(v || "").toLowerCase().includes(q)));
@@ -285,7 +289,9 @@ async function renderMembers() {
           <td>${dt(m.last_sign_in_at)}</td><td class="r">${num(m.orders_count)}</td><td class="r">${won(m.orders_total)}</td><td class="r">${m.coupons_owned} / ${m.coupons_used}</td><td class="r">${m.invites || ""}</td>
         </tr>`).join("")}</tbody>
       </table></div>` : `<p class="adm-empty">${members.length ? "검색 결과가 없어요." : "아직 회원이 없어요."}</p>`}
-      <p class="adm-note">회원 탈퇴·비밀번호 초기화 같은 계정 처리는 Supabase 대시보드 → Authentication → Users에서 할 수 있어요.</p>`;
+      ${withdrawHtml(gone)}
+      <p class="adm-note">회원은 마이페이지 → 회원 탈퇴에서 직접 탈퇴할 수 있어요. 탈퇴한 회원의 주문 기록은 남고 '(탈퇴 회원)'으로 표시돼요.
+        비밀번호 초기화 같은 계정 처리는 Supabase 대시보드 → Authentication → Users에서 할 수 있어요.</p>`;
     const qi = adm().querySelector("#mq");
     qi.oninput = () => { memberView.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { draw(); const n = adm().querySelector("#mq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
     adm().querySelectorAll("tr[data-id]").forEach((tr) => (tr.onclick = () => openMember(members.find((m) => m.id === tr.dataset.id))));
@@ -295,6 +301,27 @@ async function renderMembers() {
     ]);
   };
   draw();
+}
+
+// 탈퇴 통계: 누가 탈퇴했는지는 남기지 않고 날짜·사유만 있어요.
+function withdrawHtml(gone) {
+  if (!gone.length) return "";
+  const since = Date.now() - 30 * 864e5;
+  const recent = gone.filter((g) => new Date(g.created_at) >= since).length;
+  const counts = {};
+  gone.forEach((g) => { const k = g.reason || "선택 안 함"; counts[k] = (counts[k] || 0) + 1; });
+  const memos = gone.filter((g) => g.memo).slice(0, 10);
+  return `<section class="adm-box mt">
+    <div class="adm-box-head"><h2>탈퇴 회원</h2><span class="muted">전체 ${num(gone.length)}명 · 최근 30일 ${num(recent)}명</span></div>
+    <div class="adm-scroll"><table class="adm-table compact">
+      <thead><tr><th>탈퇴 사유</th><th class="r">인원</th></tr></thead>
+      <tbody>${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="r">${num(n)}</td></tr>`).join("")}</tbody>
+    </table></div>
+    ${memos.length ? `<table class="adm-table compact mt">
+      <thead><tr><th>날짜</th><th>남긴 말</th></tr></thead>
+      <tbody>${memos.map((g) => `<tr><td>${dt(g.created_at)}</td><td class="wrap">${esc(g.memo)}</td></tr>`).join("")}</tbody>
+    </table>` : ""}
+  </section>`;
 }
 
 async function openMember(m) {

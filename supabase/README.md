@@ -8,6 +8,7 @@
 4. `04_referral_stacking.sql` – 지인 소개(추천 코드·보상), 쿠폰 중복 사용 설정, 주문하기(쿠폰 여러 장)
 5. `05_sales.sql` – 매출 집계용 입금일 기록
 6. `06_traffic.sql` – 유입경로(방문 기록·집계), 주문·가입 경로 (주문하기 함수 최신판 포함)
+7. `07_withdraw.sql` – 회원 탈퇴 (비밀번호 재확인, 진행 중 주문·관리자 차단, 탈퇴 사유 통계)
 
 그다음:
 - 관리자 지정: `insert into public.admins(user_id) select id from auth.users where email = '관리자 이메일';`
