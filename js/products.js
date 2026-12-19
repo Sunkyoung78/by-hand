@@ -2,6 +2,7 @@
 window.SHOP = {
   name: "By Hand",
   tagline: "핸드메이드 소품샵",
+  slogan: "Handmade with care",       // 섹션 제목 아래 작은 영문 문구
   // 인스타그램 아이디 (@ 빼고). 예: "byhand_official"
   // 넣으면 헤더·푸터의 인스타그램 아이콘, 'Follow' 버튼, 사진 링크가 이 계정으로 연결돼요.
   instagram: "",
@@ -18,10 +19,10 @@ window.INSTAGRAM_POSTS = [
 
 // ===== 카테고리 =====
 window.CATEGORIES = [
-  { id: "rattan", label: "🧺 라탄공예" },
-  { id: "knit", label: "🧶 뜨개" },
-  { id: "fabric", label: "🧵 린넨·패브릭" },
-  { id: "pouch", label: "👝 파우치" },
+  { id: "rattan", en: "RATTAN", label: "라탄공예" },
+  { id: "knit", en: "KNIT", label: "뜨개" },
+  { id: "fabric", en: "LINEN & FABRIC", label: "린넨·패브릭" },
+  { id: "pouch", en: "POUCH", label: "파우치" },
 ];
 
 // ===== 상품 =====
@@ -59,13 +60,10 @@ window.PRODUCTS = [
 window.BEST = ["mocha-knit-bag", "ruffle-holder", "ribbon-keyring", "quilted-pouch",
   "petal-basket", "linen-check-bag", "lace-doily", "rattan-mirror"];
 
-// ===== 메인 배너 =====
-// images: 배너에 보여 줄 상품 id (2~3개)
+// ===== 메인 이미지 (첫 화면 3칸) =====
+// image: 보여 줄 상품 id, link: 누르면 갈 곳
 window.BANNERS = [
-  { title: "Rattan Collection", sub: "손으로 엮은 라탄 바구니와 소품", bg: "#f5ede1", color: "#b5895a",
-    images: ["petal-basket", "ruffle-holder", "rattan-mirror"], link: "index.html?cat=rattan" },
-  { title: "Knit & Lace", sub: "한 코씩 떠서 만든 가방과 도일리", bg: "#fbeee8", color: "#c98a7a",
-    images: ["mocha-knit-bag", "lace-doily"], link: "index.html?cat=knit" },
-  { title: "Linen Days", sub: "린넨으로 만든 가방 · 앞치마 · 키링", bg: "#e9eff8", color: "#5f82c0",
-    images: ["linen-check-bag", "linen-apron", "ribbon-keyring"], link: "index.html?cat=fabric" },
+  { title: "RATTAN COLLECTION", sub: "손으로 엮은 라탄 바구니와 소품", image: "petal-basket", link: "index.html?cat=rattan" },
+  { title: "KNIT & LACE", sub: "한 코씩 떠서 만든 가방과 도일리", image: "mocha-knit-bag", link: "index.html?cat=knit" },
+  { title: "LINEN DAYS", sub: "린넨으로 만든 가방 · 앞치마 · 키링", image: "linen-check-bag", link: "index.html?cat=fabric" },
 ];

@@ -10,55 +10,36 @@
 <body>
   <div id="site-header"></div>
 
-  <main>
-    <!-- 메인 배너 -->
-    <section class="banners" id="banners"></section>
+  <main class="content">
+    <!-- 첫 화면 이미지 -->
+    <section class="hero home-only" id="hero"></section>
 
-    <!-- 혜택 안내 -->
-    <section class="benefit">
-      <p class="benefit-text">✿ 손으로 만드는 소품샵 ✿<br><strong>하나하나 엮고, 뜨고, 바느질해서</strong> 만들었어요 :D</p>
-      <a href="#products" class="pill-btn">VIEW ALL HANDMADE ITEMS. 🧺 CLICK</a>
+    <!-- 베스트 -->
+    <section class="section home-only" id="best">
+      <div class="section-title">
+        <h2>BEST PRODUCTS</h2>
+        <p>Handmade with care</p>
+      </div>
+      <ul class="product-grid" id="best-items"></ul>
     </section>
 
-    <!-- 신상품 -->
+    <!-- 상품 목록 (카테고리·검색·정렬) -->
     <section class="section" id="products">
       <div class="section-title">
-        <h2>New items</h2>
-        <p id="list-title">전체 상품</p>
+        <h2 id="list-title">NEW ARRIVALS</h2>
+        <p id="list-sub"></p>
       </div>
-      <nav class="cat-tabs" id="cat-tabs"></nav>
+      <div class="list-bar">
+        <span id="item-count"></span>
+        <ul class="sorts" id="sorts"></ul>
+      </div>
       <ul class="product-grid" id="new-items"></ul>
     </section>
 
-    <!-- 카테고리 베스트 -->
-    <section class="section section-pink">
+    <!-- 갤러리 (인스타그램) -->
+    <section class="section home-only" id="gallery">
       <div class="section-title">
-        <h2>Category best</h2>
-        <p>카테고리별 추천 아이템</p>
-      </div>
-      <div class="carousel">
-        <button class="carousel-arrow prev" aria-label="이전">‹</button>
-        <div class="carousel-viewport">
-          <ul class="carousel-track" id="best-items"></ul>
-        </div>
-        <button class="carousel-arrow next" aria-label="다음">›</button>
-      </div>
-    </section>
-
-    <!-- 상품 후기 -->
-    <section class="section">
-      <div class="section-title">
-        <h2>Photo review</h2>
-        <p>상품 후기</p>
-      </div>
-      <p class="empty-note">아직 등록된 후기가 없어요. 첫 후기를 남겨 주세요!</p>
-      <div class="center"><a href="#" class="more-btn">more view</a></div>
-    </section>
-
-    <!-- 인스타그램 -->
-    <section class="section">
-      <div class="section-title">
-        <h2>Instagram</h2>
+        <h2>GALLERY</h2>
         <p id="insta-handle"></p>
       </div>
       <ul class="insta-grid" id="insta"></ul>
@@ -71,9 +52,9 @@
   <script src="js/products.js"></script>
   <script src="js/main.js"></script>
   <script>
-    renderBanners();
+    renderHero();
+    renderGrid("best-items", BEST.slice(0, 6).map(byId));
     renderProductList();
-    renderCarousel("best-items", BEST.map(byId));
     renderInsta("insta");
   </script>
 </body>

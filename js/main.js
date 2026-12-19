@@ -1,8 +1,10 @@
-// ===== 공통: 헤더 / 푸터 / 상품 카드 / 장바구니 =====
+// ===== 공통: 레이아웃(사이드 메뉴·헤더·푸터) / 상품 카드 / 장바구니 =====
 const won = (n) => n.toLocaleString("ko-KR") + "원";
-const discount = (p) => p.originalPrice ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+const num = (n) => n.toLocaleString("ko-KR");
+const byId = (id) => PRODUCTS.find((p) => p.id === id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// 장바구니·찜은 이 브라우저(localStorage)에만 저장됩니다. 실제 결제 기능은 없어요.
+// 장바구니는 이 브라우저(localStorage)에만 저장됩니다. 실제 결제 기능은 아직 없어요.
 const store = {
   get(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } },
   set(key, v) { localStorage.setItem(key, JSON.stringify(v)); },
@@ -14,7 +16,7 @@ function addToCart(id, qty = 1) {
   found ? (found.qty += qty) : cart.push({ id, qty });
   store.set("cart", cart);
   document.querySelectorAll(".cart-count").forEach((el) => (el.textContent = cartCount()));
-  toast("장바구니에 담았어요 🛒");
+  toast("장바구니에 담았어요");
 }
 function toast(msg) {
   let t = document.querySelector(".toast");
@@ -24,54 +26,93 @@ function toast(msg) {
 }
 
 const icon = {
-  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
-  gift: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>',
-  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
-  cart: '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>',
-  insta: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
-  heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+  cart: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  insta: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>',
 };
+const instaUrl = () => (SHOP.instagram ? `https://www.instagram.com/${SHOP.instagram}/` : "");
+const soon = (what) => toast(`${what} 기능은 준비 중이에요`);
+
+// 왼쪽 메뉴 (PC: 왼쪽 고정 / 모바일: 서랍 메뉴)
+function navHtml() {
+  return `
+    <ul class="side-menu">
+      <li><a href="index.html#products">ALL ITEMS</a></li>
+      ${CATEGORIES.map((c) => `<li><a href="index.html?cat=${c.id}">${c.en}</a></li>`).join("")}
+    </ul>
+    <ul class="side-menu">
+      <li><a href="index.html#best">BEST</a></li>
+      <li><a href="index.html#products">NEW ARRIVALS</a></li>
+      <li><a href="index.html#gallery">GALLERY</a></li>
+      ${instaUrl() ? `<li><a href="${instaUrl()}" target="_blank" rel="noopener">INSTAGRAM</a></li>` : ""}
+    </ul>
+    <form class="side-search" action="index.html" role="search">
+      <input name="q" placeholder="SEARCH" aria-label="상품 검색">
+      <button aria-label="검색">${icon.search}</button>
+    </form>`;
+}
+
+// 오른쪽 정보 칸 (계좌·고객센터)
+function infoHtml() {
+  return `
+    <dl class="side-info">
+      <dt>ACCOUNT NO</dt>
+      <dd>(입력 예정)</dd>
+      <dt>CUSTOMER CENTER</dt>
+      <dd class="big">T. (입력 예정)</dd>
+      <dd>운영 시간 (입력 예정)</dd>
+    </dl>
+    <p class="side-copy">© ${SHOP.name}. ${SHOP.tagline}</p>`;
+}
 
 function renderHeader() {
   const el = document.getElementById("site-header");
   if (!el) return;
   el.innerHTML = `
-  <div class="top-bar">🤍 손으로 만든 소품을 소개해요 · ${SHOP.name} 🤍 <button class="top-bar-close" aria-label="닫기">✕</button></div>
-  <header class="header">
-    <div class="header-inner">
-      <a href="index.html" class="logo">
-        <span class="logo-sub">HANDMADE SHOP</span>
-        <span class="logo-main">${SHOP.name}</span>
-        <span class="logo-since">${SHOP.tagline}</span>
-      </a>
-      <div class="header-icons">
-        <a href="#" aria-label="검색">${icon.search}</a>
-        ${instaUrl() ? `<a href="${instaUrl()}" target="_blank" rel="noopener" aria-label="인스타그램">${icon.insta}</a>` : ""}
-        <a href="#" aria-label="마이페이지">${icon.user}</a>
-        <a href="#" aria-label="장바구니" class="cart">${icon.cart}<span class="cart-count">${cartCount()}</span></a>
-        <span class="lang">🇰🇷 KR ⌄</span>
-      </div>
-      <button class="menu-toggle" aria-label="메뉴">☰</button>
-    </div>
-    <nav class="gnb">
-      <ul>
-        ${CATEGORIES.map((c) => `<li><a href="index.html?cat=${c.id}#products">${c.label}</a></li>`).join("")}
-        <li><a href="index.html#products">✨ 전체 상품</a></li>
-      </ul>
-    </nav>
+  <aside class="side side-left">
+    <a href="index.html" class="logo"><span class="logo-main">BY HAND</span><span class="logo-sub">${SHOP.tagline}</span></a>
+    <nav>${navHtml()}</nav>
+  </aside>
+  <aside class="side side-right">${infoHtml()}</aside>
+
+  <header class="topbar">
+    <button class="m-only icon-btn" id="open-drawer" aria-label="메뉴">${icon.menu}</button>
+    <a href="index.html" class="logo m-only"><span class="logo-main">BY HAND</span></a>
+    <ul class="util">
+      <li class="pc-only"><a href="#" data-soon="로그인">LOGIN</a></li>
+      <li class="pc-only"><a href="#" data-soon="회원가입">JOIN</a></li>
+      <li><a href="#" data-soon="장바구니" class="cart-link"><span class="pc-only">CART</span><span class="m-only">${icon.cart}</span><span class="cart-count">${cartCount()}</span></a></li>
+      <li class="pc-only"><a href="#" data-soon="주문 조회">ORDER</a></li>
+      <li class="pc-only"><a href="#" data-soon="마이페이지">MY SHOP</a></li>
+    </ul>
   </header>
+
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <button class="icon-btn drawer-close" id="close-drawer" aria-label="닫기">${icon.close}</button>
+      <a href="index.html" class="logo"><span class="logo-main">BY HAND</span><span class="logo-sub">${SHOP.tagline}</span></a>
+      <nav>${navHtml()}</nav>
+      ${infoHtml()}
+    </div>
+  </div>
+
   <div class="quick">
-    <button data-go="top" aria-label="맨 위로">︿</button>
-    <button data-go="recent" aria-label="최근 본 상품">◷</button>
-    <button data-go="bottom" aria-label="맨 아래로">﹀</button>
+    <button data-go="top" aria-label="맨 위로">${icon.up}</button>
+    <button data-go="bottom" aria-label="맨 아래로">${icon.down}</button>
   </div>`;
-  el.querySelector(".top-bar-close").onclick = (e) => e.target.closest(".top-bar").remove();
-  el.querySelector(".menu-toggle").onclick = () => el.querySelector(".gnb").classList.toggle("open");
-  el.querySelectorAll(".quick button").forEach((b) => (b.onclick = () => {
-    if (b.dataset.go === "top") scrollTo({ top: 0, behavior: "smooth" });
-    if (b.dataset.go === "bottom") scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-    if (b.dataset.go === "recent") toast("최근 본 상품이 없어요");
-  }));
+
+  const drawer = el.querySelector("#drawer");
+  const setDrawer = (open) => { drawer.classList.toggle("open", open); drawer.setAttribute("aria-hidden", String(!open)); };
+  el.querySelector("#open-drawer").onclick = () => setDrawer(true);
+  el.querySelector("#close-drawer").onclick = () => setDrawer(false);
+  drawer.onclick = (e) => { if (e.target === drawer) setDrawer(false); };
+  el.querySelectorAll("[data-soon]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); soon(a.dataset.soon); }));
+  el.querySelectorAll(".quick button").forEach((b) => (b.onclick = () =>
+    scrollTo({ top: b.dataset.go === "top" ? 0 : document.body.scrollHeight, behavior: "smooth" })));
 }
 
 function renderFooter() {
@@ -79,125 +120,95 @@ function renderFooter() {
   if (!el) return;
   el.innerHTML = `
   <footer class="footer">
-    <div class="footer-cols">
-      <div class="footer-col">
-        <h4>C / S CENTER</h4>
-        <p>배송 · 교환 반품 · 제품 문의</p>
-        <a href="#" class="kakao-btn">카카오톡 상담하기</a>
-        <p class="phone">000-0000-0000</p>
-        <p>운영 시간 : (입력 예정)</p>
-      </div>
-      <div class="footer-col wide">
-        <h4>COMPANY</h4>
-        <p>상호 : ${SHOP.name} &nbsp; 대표자 : (입력 예정) &nbsp; 전화 : 000-0000-0000</p>
-        <p>주소 : (입력 예정)</p>
-        <p>사업자등록번호 : 000-00-00000 &nbsp; 통신판매업 신고 : (입력 예정)</p>
-        <p>개인정보보호책임자 : (입력 예정)</p>
-        <p class="copy">Copyright © ${SHOP.name}. All rights reserved.</p>
-      </div>
-      <div class="footer-col">
-        <h4>BANK INFO</h4>
-        <p>(은행명) 000-000000-00-000</p>
-        <p>예금주 : (입력 예정)</p>
-      </div>
-    </div>
-    <div class="footer-box">RETURN &amp; EXCHANGE</div>
     <ul class="footer-links">
-      <li><a href="#">회사소개</a></li><li><a href="#">이용약관</a></li>
-      <li><a href="#"><strong>개인정보처리방침</strong></a></li><li><a href="#">이용안내</a></li>
-      ${instaUrl() ? `<li><a href="${instaUrl()}" target="_blank" rel="noopener">Instagram</a></li>` : ""}
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="#" data-soon="회사 소개">ABOUT US</a></li>
+      <li><a href="#" data-soon="이용약관">AGREEMENT</a></li>
+      <li><a href="#" data-soon="개인정보처리방침"><strong>PRIVACY POLICY</strong></a></li>
+      <li><a href="#" data-soon="이용 안내">STORE GUIDE</a></li>
+      ${instaUrl() ? `<li><a href="${instaUrl()}" target="_blank" rel="noopener">INSTAGRAM</a></li>` : ""}
     </ul>
+    <p class="footer-info">
+      <span>COMPANY <b>${SHOP.name}</b></span>
+      <span>OWNER <b>(입력 예정)</b></span>
+      <span>BUSINESS LICENSE <b>(입력 예정)</b></span>
+      <span>ONLINE BUSINESS LICENSE <b>(입력 예정)</b></span>
+      <br>
+      <span>TEL <b>(입력 예정)</b></span>
+      <span>ADDRESS <b>(입력 예정)</b></span>
+      <span>PRIVACY OFFICER <b>(입력 예정)</b></span>
+    </p>
+    <p class="footer-copy">Copyright © ${SHOP.name}. All rights reserved.</p>
   </footer>`;
+  el.querySelectorAll("[data-soon]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); soon(a.dataset.soon); }));
 }
 
+// ===== 상품 카드 =====
 function card(p) {
-  const d = discount(p);
-  const liked = store.get("likes", []).includes(p.id);
   return `
   <li class="card">
-    <div class="card-media">
-      <a href="product.html?id=${p.id}" class="card-thumb">
-        <img src="${p.image}" alt="${p.name}" loading="lazy">
-        ${d ? `<span class="badge">${d}%</span>` : ""}
-      </a>
-      <button class="like ${liked ? "on" : ""}" data-id="${p.id}" aria-label="찜하기">${icon.heart}<span>${p.likes + (liked ? 1 : 0)}</span></button>
+    <a href="product.html?id=${p.id}" class="card-thumb"><img src="${p.image}" alt="${esc(p.name)}" loading="lazy"></a>
+    <div class="card-body">
+      <a href="product.html?id=${p.id}" class="card-name">${esc(p.name)}</a>
+      <p class="card-price">${p.originalPrice ? `<del>${num(p.originalPrice)}</del>` : ""}${num(p.price)}</p>
     </div>
-    <a href="product.html?id=${p.id}" class="card-name">${p.name}</a>
-    <p class="card-price">
-      ${p.originalPrice ? `<del>${won(p.originalPrice)}</del>` : ""}
-      <strong>${won(p.price)}</strong>
-    </p>
   </li>`;
 }
 
-function bindLikes(root) {
-  root.querySelectorAll(".like").forEach((b) => (b.onclick = () => {
-    const likes = store.get("likes", []);
-    const id = b.dataset.id;
-    const p = PRODUCTS.find((x) => x.id === id);
-    const on = !likes.includes(id);
-    store.set("likes", on ? [...likes, id] : likes.filter((x) => x !== id));
-    document.querySelectorAll(`.like[data-id="${id}"]`).forEach((el) => {
-      el.classList.toggle("on", on);
-      el.querySelector("span").textContent = p.likes + (on ? 1 : 0);
-    });
-  }));
-}
-
-const byId = (id) => PRODUCTS.find((p) => p.id === id);
-
-function renderBanners() {
-  const el = document.getElementById("banners");
-  el.innerHTML = BANNERS.map((b) => `
-    <a href="${b.link}#products" class="banner" style="--bg:${b.bg};--accent:${b.color}">
-      <div class="banner-text">
-        <span class="banner-kicker">${SHOP.name}</span>
-        <strong class="banner-title">${b.title}</strong>
-        <span class="banner-sub">${b.sub}</span>
-        <span class="banner-more">SHOP NOW →</span>
-      </div>
-      <div class="banner-imgs n${b.images.length}">
-        ${b.images.map((id) => `<img src="${byId(id).image}" alt="${byId(id).name}">`).join("")}
-      </div>
-    </a>`).join("");
-}
-
-// 메인의 상품 목록 (?cat=rattan 처럼 카테고리로 거를 수 있어요)
-function renderProductList() {
-  const cat = new URLSearchParams(location.search).get("cat");
-  const c = CATEGORIES.find((x) => x.id === cat);
-  const list = c ? PRODUCTS.filter((p) => p.category === c.id) : PRODUCTS;
-  document.getElementById("list-title").textContent = c ? c.label : "전체 상품";
-  const tabs = document.getElementById("cat-tabs");
-  tabs.innerHTML = [{ id: "", label: "전체" }, ...CATEGORIES].map((x) =>
-    `<a href="index.html${x.id ? `?cat=${x.id}` : ""}#products" class="${(x.id || null) === (c ? c.id : null) ? "on" : ""}">${x.label}</a>`).join("");
-  renderGrid("new-items", list);
-}
-
 function renderGrid(id, list) {
-  const el = document.getElementById(id);
-  el.innerHTML = list.map(card).join("");
-  bindLikes(el);
+  document.getElementById(id).innerHTML = list.map(card).join("");
 }
 
-function renderCarousel(id, list) {
-  const track = document.getElementById(id);
-  track.innerHTML = list.map(card).join("");
-  bindLikes(track);
-  const wrap = track.closest(".carousel");
-  let page = 0;
-  const pages = () => Math.ceil(track.children.length / perPage());
-  const perPage = () => (innerWidth < 768 ? 2 : 4);
-  const go = (n) => {
-    page = (n + pages()) % pages();
-    track.style.transform = `translateX(-${page * 100}%)`;
+// ===== 메인 =====
+function renderHero() {
+  const el = document.getElementById("hero");
+  el.innerHTML = BANNERS.map((b) => {
+    const p = byId(b.image);
+    return `
+    <a href="${b.link}" class="hero-item">
+      <img src="${p.image}" alt="${esc(b.sub)}">
+      <span class="hero-cap"><strong>${b.title}</strong><span>${b.sub}</span></span>
+    </a>`;
+  }).join("");
+}
+
+const SORTS = [
+  { id: "new", label: "신상품", fn: () => 0 },
+  { id: "low", label: "낮은가격", fn: (a, b) => a.price - b.price },
+  { id: "high", label: "높은가격", fn: (a, b) => b.price - a.price },
+  { id: "name", label: "상품명", fn: (a, b) => a.name.localeCompare(b.name, "ko") },
+];
+
+// 상품 목록: ?cat=rattan (카테고리), ?q=바구니 (검색), ?sort=low (정렬)
+function renderProductList() {
+  const params = new URLSearchParams(location.search);
+  const c = CATEGORIES.find((x) => x.id === params.get("cat"));
+  const q = (params.get("q") || "").trim();
+  const sort = SORTS.find((s) => s.id === params.get("sort")) || SORTS[0];
+
+  let list = PRODUCTS.filter((p) => (!c || p.category === c.id) && (!q || p.name.includes(q) || p.desc.includes(q)));
+  list = [...list].sort(sort.fn);
+
+  // 카테고리·검색 화면에서는 첫 화면 이미지·베스트·갤러리를 숨겨요
+  const listing = !!(c || q);
+  document.body.classList.toggle("is-listing", listing);
+  document.getElementById("list-title").textContent = c ? c.en : q ? `SEARCH` : "NEW ARRIVALS";
+  document.getElementById("list-sub").textContent = c ? c.label : q ? `'${q}' 검색 결과` : SHOP.slogan;
+  document.getElementById("item-count").textContent = `${list.length} items`;
+
+  const link = (s) => {
+    const u = new URLSearchParams(params);
+    s.id === "new" ? u.delete("sort") : u.set("sort", s.id);
+    const qs = u.toString();
+    return `index.html${qs ? `?${qs}` : ""}#products`;
   };
-  wrap.querySelector(".prev").onclick = () => go(page - 1);
-  wrap.querySelector(".next").onclick = () => go(page + 1);
-  addEventListener("resize", () => go(0));
-}
+  document.getElementById("sorts").innerHTML = SORTS.map((s) =>
+    `<li><a href="${link(s)}" class="${s === sort ? "on" : ""}">${s.label}</a></li>`).join("");
 
-const instaUrl = () => (SHOP.instagram ? `https://www.instagram.com/${SHOP.instagram}/` : "");
+  document.getElementById("new-items").innerHTML = list.length
+    ? list.map(card).join("")
+    : `<li class="empty-note">찾는 상품이 없어요.</li>`;
+}
 
 // 인스타그램: 게시물 주소가 있으면 공식 임베드, 없으면 상품 사진으로 채워요.
 function renderInsta(id) {
@@ -205,17 +216,17 @@ function renderInsta(id) {
   const handle = document.getElementById("insta-handle");
   const follow = document.getElementById("insta-follow");
   const url = instaUrl();
-  if (handle) handle.textContent = SHOP.instagram ? `@${SHOP.instagram}` : "인스타그램 계정 (입력 예정)";
+  if (handle) handle.textContent = SHOP.instagram ? `@${SHOP.instagram}` : "Instagram (입력 예정)";
   if (follow) {
     follow.hidden = !url;
     follow.href = url || "#";
-    follow.innerHTML = `${icon.insta} @${SHOP.instagram} 팔로우하기`;
+    follow.innerHTML = `${icon.insta} FOLLOW @${esc(SHOP.instagram)}`;
   }
   const posts = (window.INSTAGRAM_POSTS || []).filter(Boolean).slice(0, 6);
   if (posts.length) {
     el.className = "insta-embeds";
     el.innerHTML = posts.map((u) =>
-      `<li><blockquote class="instagram-media" data-instgrm-permalink="${u}" data-instgrm-version="14"><a href="${u}" target="_blank" rel="noopener">인스타그램에서 보기</a></blockquote></li>`).join("");
+      `<li><blockquote class="instagram-media" data-instgrm-permalink="${esc(u)}" data-instgrm-version="14"><a href="${esc(u)}" target="_blank" rel="noopener">인스타그램에서 보기</a></blockquote></li>`).join("");
     const s = document.createElement("script");
     s.async = true;
     s.src = "https://www.instagram.com/embed.js";
@@ -225,48 +236,49 @@ function renderInsta(id) {
   el.innerHTML = PRODUCTS.slice(0, 12).map((p) => {
     const href = url || `product.html?id=${p.id}`;
     const ext = url ? ' target="_blank" rel="noopener"' : "";
-    return `<li><a href="${href}"${ext}><img src="${p.image}" alt="${p.name}" loading="lazy">${url ? `<span class="insta-hover">${icon.insta}</span>` : ""}</a></li>`;
+    return `<li><a href="${href}"${ext}><img src="${p.image}" alt="${esc(p.name)}" loading="lazy"></a></li>`;
   }).join("");
 }
 
+// ===== 상품 상세 =====
 function renderDetail() {
   const id = new URLSearchParams(location.search).get("id");
-  const p = PRODUCTS.find((x) => x.id === id) || PRODUCTS[0];
+  const p = byId(id) || PRODUCTS[0];
+  const c = CATEGORIES.find((x) => x.id === p.category) || {};
   document.title = `${p.name} · ${SHOP.name}`;
-  const d = discount(p);
   const el = document.getElementById("detail");
   el.innerHTML = `
-    <div class="detail-img"><img src="${p.image}" alt="${p.name}"></div>
+    <div class="detail-img"><img src="${p.image}" alt="${esc(p.name)}"></div>
     <div class="detail-info">
-      <p class="detail-cat">${(CATEGORIES.find((c) => c.id === p.category) || {}).label || ""}</p>
-      <h1>${p.name}</h1>
-      <p class="detail-price">
-        ${d ? `<span class="detail-rate">${d}%</span>` : ""}
-        <strong>${won(p.price)}</strong>
-        ${p.originalPrice ? `<del>${won(p.originalPrice)}</del>` : ""}
-      </p>
-      <p class="detail-desc">${p.desc}</p>
-      <dl class="detail-meta">
-        <dt>배송비</dt><dd>${SHOP.shippingInfo}</dd>
-        <dt>제작</dt><dd>${SHOP.name} 핸드메이드</dd>
-      </dl>
-      <div class="qty">
-        <button data-q="-1" aria-label="수량 빼기">−</button><input type="number" value="1" min="1" aria-label="수량"><button data-q="1" aria-label="수량 더하기">+</button>
+      <p class="detail-cat"><a href="index.html?cat=${c.id}">${c.en || ""}</a></p>
+      <h1>${esc(p.name)}</h1>
+      <table class="detail-table">
+        <tr><th>판매가</th><td><strong>${won(p.price)}</strong>${p.originalPrice ? ` <del>${won(p.originalPrice)}</del>` : ""}</td></tr>
+        <tr><th>배송비</th><td>${esc(SHOP.shippingInfo)}</td></tr>
+        <tr><th>제작</th><td>${SHOP.name} 핸드메이드</td></tr>
+      </table>
+      <p class="detail-desc">${esc(p.desc)}</p>
+      <div class="detail-qty">
+        <span>${esc(p.name)}</span>
+        <div class="qty">
+          <button data-q="-1" aria-label="수량 빼기">−</button><input type="number" value="1" min="1" aria-label="수량"><button data-q="1" aria-label="수량 더하기">+</button>
+        </div>
       </div>
-      <p class="detail-total">총 상품금액 <strong>${won(p.price)}</strong></p>
+      <p class="detail-total">TOTAL <strong>${won(p.price)}</strong></p>
       <div class="detail-btns">
-        <button class="btn-line add-cart">장바구니</button>
-        <button class="btn-fill buy">구매하기</button>
+        <button class="btn-dark buy">BUY NOW</button>
+        <button class="btn-line add-cart">ADD TO CART</button>
       </div>
     </div>`;
   const input = el.querySelector(".qty input");
   const total = el.querySelector(".detail-total strong");
-  const update = () => { input.value = Math.max(1, +input.value || 1); total.textContent = won(p.price * input.value); };
+  const update = () => { input.value = Math.max(1, Math.floor(+input.value) || 1); total.textContent = won(p.price * input.value); };
   el.querySelectorAll(".qty button").forEach((b) => (b.onclick = () => { input.value = +input.value + +b.dataset.q; update(); }));
-  input.oninput = update;
+  input.onchange = update;
   el.querySelector(".add-cart").onclick = () => addToCart(p.id, +input.value);
-  el.querySelector(".buy").onclick = () => toast("결제 기능은 준비 중이에요");
-  renderGrid("related", PRODUCTS.filter((x) => x.id !== p.id).slice(0, 4));
+  el.querySelector(".buy").onclick = () => soon("결제");
+  renderGrid("related", PRODUCTS.filter((x) => x.id !== p.id && x.category === p.category)
+    .concat(PRODUCTS.filter((x) => x.id !== p.id && x.category !== p.category)).slice(0, 3));
 }
 
 renderHeader();
