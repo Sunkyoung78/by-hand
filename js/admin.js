@@ -4,6 +4,7 @@
 
 // 주문 상태 이름(ORDER_STATUS)은 order.js에 있어요.
 const CARRIERS = ["CJ대한통운", "우체국택배", "한진택배", "롯데택배", "로젠택배", "편의점택배", "직접전달", "기타"];
+const SOURCE = { download: "직접 받음", admin: "관리자 지급", referral: "지인 소개" };
 const COUPON_TYPES = { amount: "정액 할인 (원)", percent: "정률 할인 (%)", shipping: "무료배송" };
 
 const KST = { timeZone: "Asia/Seoul" };
@@ -96,7 +97,7 @@ async function renderAdmin() {
   route();
 }
 
-const TABS = { dashboard: renderDashboard, orders: renderOrders, members: renderMembers, coupons: renderCouponAdmin, products: renderProductsAdmin };
+const TABS = { dashboard: renderDashboard, sales: renderSales, traffic: renderTraffic, orders: renderOrders, members: renderMembers, coupons: renderCouponAdmin, products: renderProductsAdmin };
 function route() {
   closeModal();
   const tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
@@ -124,7 +125,7 @@ async function renderDashboard() {
       ${card("처리할 주문", num(s.orders_new), "#orders", "입금 대기 + 입금 확인")}
       ${card("배송 준비", num(s.orders_preparing), "#orders")}
       ${card("배송중", num(s.orders_shipping), "#orders")}
-      ${card("이번 달 매출", won(s.sales_month), "#orders", `누적 ${won(s.sales_total)}`)}
+      ${card("이번 달 매출", won(s.sales_month), "#sales", `누적 ${won(s.sales_total)}`)}
     </section>
     <section class="adm-cards">
       ${card("전체 회원", num(s.members), "#members", `오늘 +${s.members_today} · 7일 +${s.members_7d}`)}
@@ -192,7 +193,7 @@ async function renderOrders() {
     adm().querySelector("#ocsv").onclick = () => downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, [
       ["주문일시", "주문번호", "상태", "입금자명", "주문자", "주문자 연락처", "이메일", "받는 분", "받는 분 연락처", "우편번호", "주소", "상세주소", "배송 요청", "상품", "상품금액", "배송비", "할인", "결제금액", "쿠폰", "택배사", "송장번호", "관리자 메모"],
       ...list.map((o) => [dt(o.created_at), o.order_no, ORDER_STATUS[o.status], o.depositor_name, o.buyer_name, o.buyer_phone, o.buyer_email, o.recipient_name, o.recipient_phone, o.zipcode, o.address1, o.address2, o.request_memo,
-        (o.items || []).map((i) => `${i.name || i.id} x${i.qty}`).join(" / "), o.subtotal, o.shipping_fee, o.discount, o.total, o.coupon_code, o.carrier, o.tracking_no, o.admin_memo]),
+        (o.items || []).map((i) => `${i.name || i.id} x${i.qty}`).join(" / "), o.subtotal, o.shipping_fee, o.discount, o.total, (o.coupons || []).map((c) => c.name).join(" / ") || o.coupon_code, o.carrier, o.tracking_no, o.admin_memo]),
     ]);
   };
   draw();
@@ -210,7 +211,7 @@ function openOrder(o, onSaved) {
         <dl class="adm-dl">
           <dt>상품 금액</dt><dd>${won(o.subtotal)}</dd>
           <dt>배송비</dt><dd>${won(o.shipping_fee)}</dd>
-          <dt>할인</dt><dd>${o.discount ? "−" + won(o.discount) : "0원"}${o.coupon_code ? ` (쿠폰 ${esc(o.coupon_code)})` : ""}</dd>
+          <dt>할인</dt><dd>${o.discount ? "−" + won(o.discount) : "0원"}${(o.coupons || []).length ? `<br>${o.coupons.map((c) => `<span class="muted">· ${esc(c.name)} −${won(c.discount)}</span>`).join("<br>")}` : o.coupon_code ? ` (쿠폰 ${esc(o.coupon_code)})` : ""}</dd>
           <dt><strong>결제 금액</strong></dt><dd><strong>${won(o.total)}</strong> · ${PAY_METHOD[o.payment_method] || esc(o.payment_method || "-")}</dd>
           ${o.depositor_name ? `<dt>입금자명</dt><dd><strong>${esc(o.depositor_name)}</strong></dd>` : ""}
         </dl>
@@ -222,6 +223,7 @@ function openOrder(o, onSaved) {
           <dt>받는 분</dt><dd>${esc(o.recipient_name || "-")} · ${esc(o.recipient_phone || "-")}</dd>
           <dt>주소</dt><dd>${o.zipcode ? `(${esc(o.zipcode)}) ` : ""}${esc(o.address1 || "-")} ${esc(o.address2 || "")}</dd>
           <dt>배송 요청</dt><dd>${esc(o.request_memo || "-")}</dd>
+          <dt>유입경로</dt><dd>${esc(channelLabel(o.source || "unknown"))}${o.source_detail ? ` <span class="muted">(${esc(o.source_detail)})</span>` : ""}</dd>
           <dt>주문일시</dt><dd>${dt(o.created_at)}</dd>
           ${o.paid_at ? `<dt>결제</dt><dd>${dt(o.paid_at)}</dd>` : ""}
           ${o.shipped_at ? `<dt>발송</dt><dd>${dt(o.shipped_at)}</dd>` : ""}
@@ -277,10 +279,10 @@ async function renderMembers() {
         <button class="adm-btn" id="mcsv" ${list.length ? "" : "disabled"}>엑셀(CSV) 내려받기</button>
       </div>
       ${list.length ? `<div class="adm-scroll"><table class="adm-table">
-        <thead><tr><th>가입일</th><th>이름</th><th>이메일</th><th>최근 로그인</th><th class="r">주문</th><th class="r">구매 금액</th><th class="r">쿠폰 (보유/사용)</th></tr></thead>
+        <thead><tr><th>가입일</th><th>이름</th><th>이메일</th><th>최근 로그인</th><th class="r">주문</th><th class="r">구매 금액</th><th class="r">쿠폰 (보유/사용)</th><th class="r">초대</th></tr></thead>
         <tbody>${list.map((m) => `<tr class="click" data-id="${m.id}">
           <td>${dt(m.created_at)}</td><td>${esc(m.name || "-")}${m.is_admin ? ' <span class="st st-admin">관리자</span>' : ""}</td><td>${esc(m.email)}</td>
-          <td>${dt(m.last_sign_in_at)}</td><td class="r">${num(m.orders_count)}</td><td class="r">${won(m.orders_total)}</td><td class="r">${m.coupons_owned} / ${m.coupons_used}</td>
+          <td>${dt(m.last_sign_in_at)}</td><td class="r">${num(m.orders_count)}</td><td class="r">${won(m.orders_total)}</td><td class="r">${m.coupons_owned} / ${m.coupons_used}</td><td class="r">${m.invites || ""}</td>
         </tr>`).join("")}</tbody>
       </table></div>` : `<p class="adm-empty">${members.length ? "검색 결과가 없어요." : "아직 회원이 없어요."}</p>`}
       <p class="adm-note">회원 탈퇴·비밀번호 초기화 같은 계정 처리는 Supabase 대시보드 → Authentication → Users에서 할 수 있어요.</p>`;
@@ -288,8 +290,8 @@ async function renderMembers() {
     qi.oninput = () => { memberView.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { draw(); const n = adm().querySelector("#mq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
     adm().querySelectorAll("tr[data-id]").forEach((tr) => (tr.onclick = () => openMember(members.find((m) => m.id === tr.dataset.id))));
     adm().querySelector("#mcsv").onclick = () => downloadCsv(`members-${new Date().toISOString().slice(0, 10)}.csv`, [
-      ["가입일", "이름", "이메일", "최근 로그인", "주문 수", "구매 금액", "보유 쿠폰", "사용 쿠폰"],
-      ...list.map((m) => [dt(m.created_at), m.name, m.email, dt(m.last_sign_in_at), m.orders_count, m.orders_total, m.coupons_owned, m.coupons_used]),
+      ["가입일", "이름", "이메일", "최근 로그인", "주문 수", "구매 금액", "보유 쿠폰", "사용 쿠폰", "소개한 사람", "초대한 친구"],
+      ...list.map((m) => [dt(m.created_at), m.name, m.email, dt(m.last_sign_in_at), m.orders_count, m.orders_total, m.coupons_owned, m.coupons_used, m.referred_by, m.invites]),
     ]);
   };
   draw();
@@ -306,8 +308,7 @@ async function openMember(m) {
     ]);
   } catch (e) { if (body.isConnected) body.innerHTML = `<p class="adm-empty small">${esc(admError(e))}</p>`; return; }
   if (!body.isConnected) return; // 불러오는 사이 창을 닫았으면 다시 띄우지 않음
-  const owned = new Set(coupons.map((c) => c.coupon_code));
-  const giveable = defs.filter((c) => c.active && !owned.has(c.code));
+  const giveable = defs.filter((c) => c.active);
   const state = (c) => c.used_at ? "사용 완료" : couponExpiry(c, c.claimed_at) < new Date() ? "기한 만료" : `${dOnly(couponExpiry(c, c.claimed_at))}까지`;
   body.innerHTML = `
     <div class="adm-detail">
@@ -319,6 +320,8 @@ async function openMember(m) {
           <dt>가입일</dt><dd>${dt(m.created_at)}</dd>
           <dt>최근 로그인</dt><dd>${dt(m.last_sign_in_at)}</dd>
           <dt>구매</dt><dd>${num(m.orders_count)}건 · ${won(m.orders_total)}</dd>
+          <dt>가입 경로</dt><dd>${esc(channelLabel(m.signup_source || "unknown"))}</dd>
+          <dt>지인 소개</dt><dd>${m.referred_by ? `${esc(m.referred_by)} 님 소개로 가입` : "-"}${m.invites ? ` · 초대한 친구 ${m.invites}명` : ""}</dd>
         </dl>
       </section>
       <section>
@@ -328,7 +331,7 @@ async function openMember(m) {
       </section>
       <section>
         <h3>쿠폰</h3>
-        ${coupons.length ? `<table class="adm-table compact">${coupons.map((c) => `<tr><td>${esc(c.name)}</td><td class="muted">받은 날 ${dOnly(c.claimed_at)}</td><td class="r">${state(c)}</td></tr>`).join("")}</table>`
+        ${coupons.length ? `<table class="adm-table compact">${coupons.map((c) => `<tr><td>${esc(c.name)}</td><td class="muted">${SOURCE[c.source] || ""} · ${dOnly(c.claimed_at)}</td><td class="r">${state(c)}</td></tr>`).join("")}</table>`
           : `<p class="muted">받은 쿠폰이 없어요.</p>`}
         ${giveable.length ? `
           <form class="adm-inline" id="give">
@@ -355,8 +358,10 @@ async function openMember(m) {
 // ---------- 쿠폰 관리 ----------
 async function renderCouponAdmin() {
   loading();
-  const [{ data: coupons, error }, stats] = await Promise.all([sb.from("coupons").select("*").order("sort").order("created_at"), rpc("admin_coupon_stats")]);
+  const [{ data: coupons, error }, stats, { data: cfg, error: e2 }] = await Promise.all([
+    sb.from("coupons").select("*").order("sort").order("created_at"), rpc("admin_coupon_stats"), sb.from("shop_settings").select("*").maybeSingle()]);
   if (error) throw error;
+  if (e2) throw e2;
   const st = Object.fromEntries(stats.map((s) => [s.coupon_code, s]));
   const period = (c) => {
     if (!c.starts_at && !c.ends_at) return "상시";
@@ -364,12 +369,24 @@ async function renderCouponAdmin() {
   };
   const live = (c) => {
     if (!c.active) return `<span class="st st-off">중지</span>`;
+    if (c.code === cfg?.referral_coupon) return `<span class="st st-ref">지인 소개용</span>`;
+    if (!c.claimable) return `<span class="st st-wait">지급 전용</span>`;
     if (c.starts_at && new Date(c.starts_at) > new Date()) return `<span class="st st-wait">예정</span>`;
     if (c.ends_at && new Date(c.ends_at) <= new Date()) return `<span class="st st-off">종료</span>`;
     return `<span class="st st-on">받기 가능</span>`;
   };
   adm().innerHTML = `
     <h1 class="adm-h1">쿠폰 관리 <small>${coupons.length}종</small></h1>
+    <section class="adm-settings">
+      <div class="adm-set">
+        <div><strong>쿠폰 중복 사용</strong><p>켜면 손님이 주문 한 번에 서로 다른 쿠폰을 여러 장 함께 쓸 수 있어요. (같은 쿠폰은 한 장씩, 무료배송은 한 장)</p></div>
+        <label class="adm-switch"><input type="checkbox" id="stacking" ${cfg?.coupon_stacking ? "checked" : ""}><span></span><em>${cfg?.coupon_stacking ? "허용" : "한 장만"}</em></label>
+      </div>
+      <div class="adm-set">
+        <div><strong>지인 소개 쿠폰</strong><p>추천 코드로 가입한 친구에게 이 쿠폰을 주고, 그 친구의 첫 주문 입금이 확인되면 소개한 회원에게도 줘요.</p></div>
+        <select id="refcoupon"><option value="">사용 안 함</option>${coupons.map((c) => `<option value="${esc(c.code)}" ${cfg?.referral_coupon === c.code ? "selected" : ""}>${esc(c.name)} (${couponValue(c)})${c.active ? "" : " - 중지됨"}</option>`).join("")}</select>
+      </div>
+    </section>
     <div class="adm-toolbar"><span class="muted">손님은 <a href="coupon.html" target="_blank" rel="noopener">쿠폰 페이지 ↗</a>에서 '받기 가능' 쿠폰을 받아요.</span><button class="adm-btn dark" id="cnew">+ 새 쿠폰 만들기</button></div>
     ${coupons.length ? `<div class="adm-scroll"><table class="adm-table">
       <thead><tr><th>상태</th><th>쿠폰 이름</th><th>혜택</th><th>조건</th><th>사용 기한</th><th>받기 기간</th><th class="r">발급 / 사용</th><th></th></tr></thead>
@@ -385,8 +402,17 @@ async function renderCouponAdmin() {
         </td>
       </tr>`).join("")}</tbody>
     </table></div>` : `<p class="adm-empty">쿠폰이 없어요. '새 쿠폰 만들기'로 첫 쿠폰을 만들어 보세요.</p>`}
-    <p class="adm-note">이미 손님이 받은 쿠폰은 지울 수 없어요. 더 이상 주지 않으려면 '중지'를 누르세요. 중지하면 손님이 새로 받을 수 없고, 이미 받은 쿠폰도 장바구니에서 쓸 수 없어요.</p>`;
+    <p class="adm-note">지인 소개용으로 고른 쿠폰은 쿠폰 페이지에 보이지 않게 '직접 받기'를 꺼 두는 것을 권해요.<br>이미 손님이 받은 쿠폰은 지울 수 없어요. 더 이상 주지 않으려면 '중지'를 누르세요. 중지하면 손님이 새로 받을 수 없고, 이미 받은 쿠폰도 장바구니에서 쓸 수 없어요.</p>`;
   adm().querySelector("#cnew").onclick = () => couponForm(null, coupons);
+  const saveSetting = async (patch, msg) => {
+    const { error: err } = await sb.from("shop_settings").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", true);
+    if (err) { alert(admError(err)); return renderCouponAdmin(); }
+    _settings = null;
+    toast(msg);
+    renderCouponAdmin();
+  };
+  adm().querySelector("#stacking").onchange = (e) => saveSetting({ coupon_stacking: e.target.checked }, e.target.checked ? "쿠폰 중복 사용을 허용했어요" : "쿠폰은 한 장만 쓸 수 있어요");
+  adm().querySelector("#refcoupon").onchange = (e) => saveSetting({ referral_coupon: e.target.value || null }, e.target.value ? "지인 소개 쿠폰을 바꿨어요" : "지인 소개 쿠폰을 껐어요");
   adm().querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => couponForm(coupons.find((c) => c.code === b.dataset.edit), coupons, st[b.dataset.edit]?.claimed)));
   adm().querySelectorAll("[data-toggle]").forEach((b) => (b.onclick = async () => {
     const c = coupons.find((x) => x.code === b.dataset.toggle);
@@ -412,7 +438,7 @@ const randomCode = () => "C" + Array.from(crypto.getRandomValues(new Uint8Array(
 
 function couponForm(c, all, claimed = 0) {
   const isNew = !c;
-  c = c || { code: randomCode(), name: "", description: "", type: "amount", value: 3000, min_order: 0, max_discount: null, valid_days: 30, starts_at: null, ends_at: null, active: true, sort: (all.reduce((m, x) => Math.max(m, x.sort), 0) || 0) + 1 };
+  c = c || { claimable: true, code: randomCode(), name: "", description: "", type: "amount", value: 3000, min_order: 0, max_discount: null, valid_days: 30, starts_at: null, ends_at: null, active: true, sort: (all.reduce((m, x) => Math.max(m, x.sort), 0) || 0) + 1 };
   const body = modal(isNew ? "새 쿠폰 만들기" : "쿠폰 수정", `
     <form class="adm-form" id="cform" novalidate>
       ${claimed ? `<p class="adm-warn">이미 ${claimed}명이 받은 쿠폰이에요. 혜택·조건을 바꾸면 받은 손님에게도 바뀐 내용이 적용돼요.</p>` : ""}
@@ -437,6 +463,7 @@ function couponForm(c, all, claimed = 0) {
         <label>쿠폰 코드 <span class="muted">${isNew ? "자동으로 만들었어요. 영문 대문자·숫자" : "바꿀 수 없어요"}</span><input name="code" value="${esc(c.code)}" ${isNew ? "" : "readonly"} maxlength="40" autocomplete="off"></label>
         <label>보이는 순서 <span class="muted">작을수록 위</span><input name="sort" type="number" value="${c.sort}"></label>
       </div>
+      <label class="adm-check"><input type="checkbox" name="claimable" ${c.claimable !== false ? "checked" : ""}> 손님이 쿠폰 페이지에서 직접 받을 수 있어요 (풀면 관리자 지급·지인 소개 전용)</label>
       <label class="adm-check"><input type="checkbox" name="active" ${c.active ? "checked" : ""}> 사용 (체크를 풀면 '중지' 상태로 저장돼요)</label>
       <div class="adm-preview"><span class="muted">미리보기</span><div id="cprev"></div></div>
       <p class="form-msg" hidden></p>
@@ -455,6 +482,7 @@ function couponForm(c, all, claimed = 0) {
     starts_at: fromDateInput(f.starts_at.value, false),
     ends_at: fromDateInput(f.ends_at.value, true),
     active: f.active.checked,
+    claimable: f.claimable.checked,
     sort: Math.floor(+f.sort.value) || 0,
   });
   const sync = () => {
@@ -554,4 +582,317 @@ async function renderProductsAdmin() {
       </tr>`; }).join("")}</tbody>
     </table></div>`;
   bindSync(renderProductsAdmin);
+}
+
+// ---------- 매출 ----------
+// 기준: 입금이 확인된 주문(입금 확인·배송 준비·배송중·배송 완료)을 입금일(paid_at) 날짜로 집계해요.
+// 환불·주문 취소는 매출에서 빼고 따로 보여줘요. 날짜는 한국 시간 기준.
+const SALE_STATUS = ["paid", "preparing", "shipping", "delivered"];
+const kstDay = (v) => new Date(v).toLocaleDateString("sv-SE", KST); // 2026-12-19
+const kstStart = (ymd) => new Date(`${ymd}T00:00:00+09:00`);
+const addDays = (ymd, n) => { const d = kstStart(ymd); d.setUTCDate(d.getUTCDate() + n); return kstDay(d); };
+const salesView = { preset: "30d", from: "", to: "" };
+
+function salesRange() {
+  const today = kstDay(new Date());
+  const [y, m] = today.split("-").map(Number);
+  const pad = (n) => String(n).padStart(2, "0");
+  const lastDay = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  switch (salesView.preset) {
+    case "7d": return [addDays(today, -6), today];
+    case "30d": return [addDays(today, -29), today];
+    case "month": return [`${y}-${pad(m)}-01`, today];
+    case "lastmonth": { const yy = m === 1 ? y - 1 : y, mm = m === 1 ? 12 : m - 1; return [`${yy}-${pad(mm)}-01`, `${yy}-${pad(mm)}-${lastDay(yy, mm)}`]; }
+    case "year": return [`${y}-01-01`, today];
+    case "custom": return [salesView.from || addDays(today, -29), salesView.to || today];
+    default: return [addDays(today, -29), today];
+  }
+}
+
+async function renderSales() {
+  loading();
+  let [from, to] = salesRange();
+  if (from > to) [from, to] = [to, from];
+  const start = kstStart(from).toISOString(), end = kstStart(addDays(to, 1)).toISOString();
+  const [paid, created] = await Promise.all([
+    sb.from("orders").select("*").gte("paid_at", start).lt("paid_at", end).limit(5000),
+    sb.from("orders").select("id, status, total, created_at").gte("created_at", start).lt("created_at", end).limit(5000),
+  ]);
+  if (paid.error) throw paid.error;
+  if (created.error) throw created.error;
+  const sales = paid.data.filter((o) => SALE_STATUS.includes(o.status));
+  const refunded = paid.data.filter((o) => o.status === "refunded");
+  const pending = created.data.filter((o) => o.status === "pending");
+  const cancelled = created.data.filter((o) => o.status === "cancelled");
+
+  const sum = (list, k) => list.reduce((a, o) => a + (o[k] || 0), 0);
+  const revenue = sum(sales, "total");
+  const qty = sales.reduce((a, o) => a + (o.items || []).reduce((b, i) => b + i.qty, 0), 0);
+
+  // 기간별 (62일 이하면 일별, 넘으면 월별)
+  const days = Math.round((kstStart(to) - kstStart(from)) / 864e5) + 1;
+  const monthly = days > 62;
+  const keyOf = (v) => (monthly ? kstDay(v).slice(0, 7) : kstDay(v));
+  const buckets = [];
+  if (monthly) { for (let d = from.slice(0, 7); d <= to.slice(0, 7);) { buckets.push(d); const [yy, mm] = d.split("-").map(Number); d = mm === 12 ? `${yy + 1}-01` : `${yy}-${String(mm + 1).padStart(2, "0")}`; } }
+  else for (let d = from; d <= to; d = addDays(d, 1)) buckets.push(d);
+  const rows = Object.fromEntries(buckets.map((k) => [k, { key: k, orders: 0, subtotal: 0, shipping: 0, discount: 0, total: 0 }]));
+  sales.forEach((o) => { const r = rows[keyOf(o.paid_at)]; if (!r) return; r.orders++; r.subtotal += o.subtotal; r.shipping += o.shipping_fee; r.discount += o.discount; r.total += o.total; });
+  const series = buckets.map((k) => rows[k]);
+
+  // 상품별 · 카테고리별 · 쿠폰별
+  const prod = {};
+  sales.forEach((o) => (o.items || []).forEach((i) => { const p = (prod[i.id] ||= { id: i.id, name: i.name, qty: 0, amount: 0 }); p.qty += i.qty; p.amount += i.price * i.qty; }));
+  const prodList = Object.values(prod).sort((a, b) => b.amount - a.amount || b.qty - a.qty);
+  const cat = {};
+  prodList.forEach((p) => { const c = byId(p.id)?.category || "etc"; const r = (cat[c] ||= { label: CATEGORIES.find((x) => x.id === c)?.label || "기타", qty: 0, amount: 0 }); r.qty += p.qty; r.amount += p.amount; });
+  const catList = Object.values(cat).sort((a, b) => b.amount - a.amount);
+  const cps = {};
+  sales.forEach((o) => (o.coupons || []).forEach((c) => { const r = (cps[c.code] ||= { name: c.name, count: 0, amount: 0 }); r.count++; r.amount += c.discount; }));
+  const cpList = Object.values(cps).sort((a, b) => b.amount - a.amount);
+  const prodTotal = prodList.reduce((a, p) => a + p.amount, 0) || 1;
+  const label = (k) => (monthly ? `${k.slice(0, 4)}년 ${+k.slice(5)}월` : `${+k.slice(5, 7)}/${+k.slice(8)}`);
+  const presets = { "7d": "최근 7일", "30d": "최근 30일", month: "이번 달", lastmonth: "지난 달", year: "올해", custom: "직접 선택" };
+  const tile = (t, v, note = "") => `<div class="adm-card static"><span>${t}</span><strong>${v}</strong>${note ? `<em>${note}</em>` : ""}</div>`;
+  const shareBar = (part) => `<span class="share"><i style="width:${Math.max(1, Math.round((part / prodTotal) * 100))}%"></i></span>`;
+
+  adm().innerHTML = `
+    <h1 class="adm-h1">매출 <small>${from.replaceAll("-", ".")} ~ ${to.replaceAll("-", ".")} · 입금 확인일 기준</small></h1>
+    <div class="adm-filters">
+      ${Object.entries(presets).map(([k, v]) => `<button data-p="${k}" class="${salesView.preset === k ? "on" : ""}">${v}</button>`).join("")}
+      <span class="adm-range" ${salesView.preset === "custom" ? "" : "hidden"}>
+        <input type="date" id="sfrom" value="${from}" max="${kstDay(new Date())}"> ~ <input type="date" id="sto" value="${to}" max="${kstDay(new Date())}">
+        <button class="adm-btn sm dark" id="sapply">조회</button>
+      </span>
+    </div>
+    <section class="adm-cards">
+      ${tile("매출", won(revenue), `상품 ${won(sum(sales, "subtotal"))} + 배송비 ${won(sum(sales, "shipping_fee"))} − 할인 ${won(sum(sales, "discount"))}`)}
+      ${tile("주문 수", `${num(sales.length)}건`, `판매 수량 ${num(qty)}개`)}
+      ${tile("객단가", sales.length ? won(Math.round(revenue / sales.length)) : "-", "주문 1건 평균 결제 금액")}
+      ${tile("쿠폰 할인", won(sum(sales, "discount")), `쿠폰 사용 ${num(sales.filter((o) => o.discount).length)}건`)}
+    </section>
+    <section class="adm-cards">
+      ${tile("입금 대기", `${num(pending.length)}건`, `${won(sum(pending, "total"))} · 이 기간 주문 중`)}
+      ${tile("주문 취소", `${num(cancelled.length)}건`, "입금 전 취소 · 이 기간 주문 중")}
+      ${tile("환불", `${num(refunded.length)}건`, won(sum(refunded, "total")))}
+      ${tile("배송비 수입", won(sum(sales, "shipping_fee")))}
+    </section>
+
+    <section class="adm-box">
+      <div class="adm-box-head"><h2>${monthly ? "월별" : "일별"} 매출</h2><span class="muted">막대에 마우스를 올리면 금액이 보여요</span></div>
+      ${revenue ? salesChart(series, label, monthly) : `<p class="adm-empty small">이 기간에 입금 확인된 주문이 없어요.</p>`}
+    </section>
+
+    <div class="adm-two">
+      <section class="adm-box">
+        <div class="adm-box-head"><h2>상품별 매출</h2><button class="adm-btn sm" id="pcsv" ${prodList.length ? "" : "disabled"}>CSV</button></div>
+        ${prodList.length ? `<table class="adm-table compact"><thead><tr><th>#</th><th>상품</th><th class="r">수량</th><th class="r">매출</th><th>비중</th></tr></thead><tbody>
+          ${prodList.map((p, i) => `<tr><td class="muted">${i + 1}</td><td>${esc(p.name)}</td><td class="r">${num(p.qty)}</td><td class="r">${won(p.amount)}</td><td>${shareBar(p.amount)} <span class="muted">${Math.round((p.amount / prodTotal) * 100)}%</span></td></tr>`).join("")}
+        </tbody></table>` : `<p class="adm-empty small">판매된 상품이 없어요.</p>`}
+      </section>
+      <div>
+        <section class="adm-box">
+          <div class="adm-box-head"><h2>카테고리별</h2></div>
+          ${catList.length ? `<table class="adm-table compact"><tbody>${catList.map((c) => `<tr><td>${esc(c.label)}</td><td class="r">${num(c.qty)}개</td><td class="r">${won(c.amount)}</td><td>${shareBar(c.amount)}</td></tr>`).join("")}</tbody></table>` : `<p class="adm-empty small">-</p>`}
+        </section>
+        <section class="adm-box mt">
+          <div class="adm-box-head"><h2>쿠폰별 할인</h2></div>
+          ${cpList.length ? `<table class="adm-table compact"><tbody>${cpList.map((c) => `<tr><td>${esc(c.name)}</td><td class="r">${num(c.count)}회</td><td class="r">−${won(c.amount)}</td></tr>`).join("")}</tbody></table>` : `<p class="adm-empty small">쿠폰을 쓴 주문이 없어요.</p>`}
+        </section>
+      </div>
+    </div>
+
+    <section class="adm-box mt">
+      <div class="adm-box-head"><h2>${monthly ? "월별" : "일별"} 매출표</h2><button class="adm-btn sm" id="scsv">CSV</button></div>
+      <div class="adm-scroll flat"><table class="adm-table compact">
+        <thead><tr><th>${monthly ? "월" : "날짜"}</th><th class="r">주문</th><th class="r">상품 금액</th><th class="r">배송비</th><th class="r">할인</th><th class="r">매출</th></tr></thead>
+        <tbody>${series.slice().reverse().map((r) => `<tr class="${r.orders ? "" : "zero"}"><td>${monthly ? label(r.key) : r.key.replaceAll("-", ".")}</td><td class="r">${num(r.orders)}</td><td class="r">${won(r.subtotal)}</td><td class="r">${won(r.shipping)}</td><td class="r">${r.discount ? "−" + won(r.discount) : "0원"}</td><td class="r"><strong>${won(r.total)}</strong></td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>합계</td><td class="r">${num(sales.length)}</td><td class="r">${won(sum(sales, "subtotal"))}</td><td class="r">${won(sum(sales, "shipping_fee"))}</td><td class="r">−${won(sum(sales, "discount"))}</td><td class="r"><strong>${won(revenue)}</strong></td></tr></tfoot>
+      </table></div>
+    </section>`;
+
+  adm().querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
+    salesView.preset = b.dataset.p;
+    if (b.dataset.p === "custom") { salesView.from = from; salesView.to = to; }
+    renderSales();
+  }));
+  const apply = adm().querySelector("#sapply");
+  if (apply) apply.onclick = () => { salesView.from = adm().querySelector("#sfrom").value; salesView.to = adm().querySelector("#sto").value; renderSales(); };
+  bindChart();
+  const stamp = `${from}_${to}`;
+  adm().querySelector("#scsv").onclick = () => downloadCsv(`sales-${stamp}.csv`, [
+    [monthly ? "월" : "날짜", "주문 수", "상품 금액", "배송비", "할인", "매출"],
+    ...series.map((r) => [r.key, r.orders, r.subtotal, r.shipping, r.discount, r.total]),
+    ["합계", sales.length, sum(sales, "subtotal"), sum(sales, "shipping_fee"), sum(sales, "discount"), revenue],
+  ]);
+  adm().querySelector("#pcsv").onclick = () => downloadCsv(`sales-products-${stamp}.csv`, [
+    ["순위", "상품", "상품 코드", "카테고리", "수량", "매출", "비중(%)"],
+    ...prodList.map((p, i) => [i + 1, p.name, p.id, CATEGORIES.find((c) => c.id === byId(p.id)?.category)?.label || "", p.qty, p.amount, Math.round((p.amount / prodTotal) * 1000) / 10]),
+  ]);
+}
+
+// 막대그래프 (SVG). 한 가지 값(매출)만 그려서 단색, 마우스를 올리면 값 표시
+function salesChart(series, label, monthly) {
+  // 화면 폭에 맞춰 그려서 모바일에서도 글자가 작아지지 않게
+  const W = Math.round(Math.min(960, Math.max(320, (adm().clientWidth || 960) - 44))), H = W < 600 ? 200 : 240, L = 48, R = 8, T = 12, B = 28;
+  const max = Math.max(...series.map((r) => r.total), 1);
+  // 눈금 4칸을 1·2·2.5·5 × 10ⁿ 단위로 맞춰요
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const tick = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= raw);
+  const top = tick * 4;
+  const pw = W - L - R, ph = H - T - B;
+  const bw = pw / series.length;
+  const barW = Math.max(2, Math.min(36, bw - 2));
+  const y = (v) => T + ph - (v / top) * ph;
+  const short = (v) => (v >= 10000 ? `${(v / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}만` : num(v));
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(top * f)}" y2="${y(top * f)}" class="g${f ? "" : " base"}"/><text x="${L - 8}" y="${y(top * f) + 4}" class="ax" text-anchor="end">${short(top * f)}</text>`).join("");
+  const every = Math.ceil(series.length / Math.max(3, Math.floor(W / (monthly ? 80 : 90))));
+  const bars = series.map((r, i) => {
+    const x = L + i * bw + (bw - barW) / 2, h = Math.max(0, T + ph - y(r.total));
+    const rad = Math.min(4, barW / 2, h);
+    const path = h ? `M${x},${T + ph} V${T + ph - h + rad} Q${x},${T + ph - h} ${x + rad},${T + ph - h} H${x + barW - rad} Q${x + barW},${T + ph - h} ${x + barW},${T + ph - h + rad} V${T + ph} Z` : "";
+    return `<g class="bar" data-i="${i}">
+      <rect x="${L + i * bw}" y="${T}" width="${bw}" height="${ph}" class="hit"/>
+      ${path ? `<path d="${path}" class="b"/>` : ""}
+      ${i % every === 0 ? `<text x="${x + barW / 2}" y="${H - 8}" class="ax" text-anchor="middle">${label(r.key)}</text>` : ""}
+    </g>`;
+  }).join("");
+  return `<div class="chart" data-series='${esc(JSON.stringify(series.map((r) => [label(r.key), r.total, r.orders])))}'>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${monthly ? "월별" : "일별"} 매출 막대그래프. 자세한 값은 아래 매출표에 있어요.">${grid}${bars}</svg>
+    <div class="chart-tip" hidden></div>
+  </div>`;
+}
+function bindChart() {
+  const c = adm().querySelector(".chart");
+  if (!c) return;
+  const data = JSON.parse(c.dataset.series);
+  const tip = c.querySelector(".chart-tip");
+  c.querySelectorAll(".bar").forEach((g) => {
+    g.addEventListener("pointerenter", () => {
+      const [l, v, n] = data[+g.dataset.i];
+      c.querySelectorAll(".bar.on").forEach((x) => x.classList.remove("on"));
+      g.classList.add("on");
+      tip.innerHTML = `<strong>${esc(l)}</strong><br>매출 ${won(v)}<br>주문 ${n}건`;
+      tip.hidden = false;
+      const box = c.getBoundingClientRect(), r = g.querySelector(".hit").getBoundingClientRect();
+      const left = Math.min(Math.max(r.left - box.left + r.width / 2, 60), box.width - 60);
+      tip.style.left = left + "px";
+    });
+  });
+  c.addEventListener("pointerleave", () => { tip.hidden = true; c.querySelectorAll(".bar.on").forEach((x) => x.classList.remove("on")); });
+}
+
+// ---------- 유입경로 ----------
+// 기간은 매출 메뉴와 같이 써요 (salesView).
+const LINK_PRESETS = [
+  ["instagram", "bio", "인스타그램 프로필 링크"],
+  ["instagram", "post", "인스타그램 게시물·스토리"],
+  ["naver", "blog", "네이버 블로그"],
+  ["naver", "smartstore", "네이버 기타"],
+  ["kakao", "chat", "카카오톡 공유·채팅"],
+  ["kakao", "channel", "카카오톡 채널"],
+  ["facebook", "post", "페이스북"],
+  ["youtube", "video", "유튜브"],
+  ["offline", "card", "명함·택배 카드 (QR)"],
+];
+async function renderTraffic() {
+  loading();
+  let [from, to] = salesRange();
+  if (from > to) [from, to] = [to, from];
+  const t = await rpc("admin_traffic", { p_from: kstStart(from).toISOString(), p_to: kstStart(addDays(to, 1)).toISOString() });
+  const ch = {};
+  const row = (k) => (ch[k] ||= { key: k, visits: 0, signups: 0, orders: 0, amount: 0 });
+  t.visits.forEach((v) => (row(v.channel).visits += v.n));
+  t.signups.forEach((v) => (row(v.channel).signups += v.n));
+  t.orders.forEach((v) => { row(v.channel).orders += v.n; row(v.channel).amount += v.amount; });
+  const list = Object.values(ch).sort((a, b) => b.visits - a.visits || b.amount - a.amount);
+  const tot = list.reduce((a, r) => ({ visits: a.visits + r.visits, signups: a.signups + r.signups, orders: a.orders + r.orders, amount: a.amount + r.amount }), { visits: 0, signups: 0, orders: 0, amount: 0 });
+  const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "-");
+  const bar = (n, max) => `<span class="share"><i style="width:${Math.max(1, Math.round((n / (max || 1)) * 100))}%"></i></span>`;
+  const detail = {};
+  t.visits.forEach((v) => { const k = `${v.channel}|${v.campaign || v.detail}`; const r = (detail[k] ||= { channel: v.channel, what: v.campaign || v.detail, n: 0 }); r.n += v.n; });
+  const detailList = Object.values(detail).filter((r) => r.what).sort((a, b) => b.n - a.n).slice(0, 15);
+  const dev = { pc: 0, mobile: 0 };
+  t.visits.forEach((v) => (dev[v.device] = (dev[v.device] || 0) + v.n));
+  const presets = { "7d": "최근 7일", "30d": "최근 30일", month: "이번 달", lastmonth: "지난 달", year: "올해", custom: "직접 선택" };
+  const tile = (a, v, note = "") => `<div class="adm-card static"><span>${a}</span><strong>${v}</strong>${note ? `<em>${note}</em>` : ""}</div>`;
+  const base = new URL("./", location.href).href;
+
+  adm().innerHTML = `
+    <h1 class="adm-h1">유입경로 <small>${from.replaceAll("-", ".")} ~ ${to.replaceAll("-", ".")}</small></h1>
+    <div class="adm-filters">
+      ${Object.entries(presets).map(([k, v]) => `<button data-p="${k}" class="${salesView.preset === k ? "on" : ""}">${v}</button>`).join("")}
+      <span class="adm-range" ${salesView.preset === "custom" ? "" : "hidden"}>
+        <input type="date" id="sfrom" value="${from}"> ~ <input type="date" id="sto" value="${to}">
+        <button class="adm-btn sm dark" id="sapply">조회</button>
+      </span>
+    </div>
+    <section class="adm-cards">
+      ${tile("방문", `${num(tot.visits)}회`, `PC ${num(dev.pc || 0)} · 모바일 ${num(dev.mobile || 0)}`)}
+      ${tile("회원가입", `${num(tot.signups)}명`, `방문 대비 ${pct(tot.signups, tot.visits)}`)}
+      ${tile("주문 (입금 확인)", `${num(tot.orders)}건`, `방문 대비 ${pct(tot.orders, tot.visits)}`)}
+      ${tile("매출", won(tot.amount))}
+    </section>
+
+    <section class="adm-box">
+      <div class="adm-box-head"><h2>경로별 성과</h2><button class="adm-btn sm" id="tcsv" ${list.length ? "" : "disabled"}>CSV</button></div>
+      ${list.length ? `<div class="adm-scroll flat"><table class="adm-table compact">
+        <thead><tr><th>경로</th><th class="r">방문</th><th>비중</th><th class="r">가입</th><th class="r">주문</th><th class="r">매출</th><th class="r">방문→주문</th></tr></thead>
+        <tbody>${list.map((r) => `<tr><td><strong>${esc(channelLabel(r.key))}</strong></td><td class="r">${num(r.visits)}</td><td>${bar(r.visits, tot.visits)} <span class="muted">${pct(r.visits, tot.visits)}</span></td>
+          <td class="r">${num(r.signups)}</td><td class="r">${num(r.orders)}</td><td class="r">${won(r.amount)}</td><td class="r">${r.visits ? pct(r.orders, r.visits) : "-"}</td></tr>`).join("")}</tbody>
+      </table></div>` : `<p class="adm-empty small">이 기간에 기록된 방문이 없어요.</p>`}
+      <p class="adm-note">· <strong>직접 방문</strong>: 주소를 직접 치거나 즐겨찾기, 또는 출처를 알려주지 않는 앱(인스타그램 앱 안의 브라우저, 카카오톡 등)에서 들어온 경우예요. 아래 '추적 링크'를 쓰면 정확히 나눠져요.<br>
+      · <strong>기록 없음</strong>: 이 기능을 넣기 전에 가입·주문한 경우예요. 가입·주문은 손님이 마지막으로 들어온 경로(30일 이내)로 집계돼요.</p>
+    </section>
+
+    <div class="adm-two">
+      <section class="adm-box">
+        <div class="adm-box-head"><h2>들어온 사이트 · 캠페인</h2></div>
+        ${detailList.length ? `<table class="adm-table compact"><tbody>${detailList.map((r) => `<tr><td>${esc(channelLabel(r.channel))}</td><td>${esc(r.what)}</td><td class="r">${num(r.n)}</td></tr>`).join("")}</tbody></table>` : `<p class="adm-empty small">-</p>`}
+      </section>
+      <section class="adm-box">
+        <div class="adm-box-head"><h2>처음 들어온 페이지</h2></div>
+        ${t.landing.length ? `<table class="adm-table compact"><tbody>${t.landing.map((r) => `<tr><td class="mono">${esc(r.landing)}</td><td class="r">${num(r.n)}</td></tr>`).join("")}</tbody></table>` : `<p class="adm-empty small">-</p>`}
+      </section>
+    </div>
+
+    <section class="adm-box mt">
+      <div class="adm-box-head"><h2>추적 링크 만들기</h2></div>
+      <p class="adm-note top">인스타그램 프로필·게시물, 블로그, 카카오톡에 이 링크를 올리면 그 경로로 들어온 손님이 정확히 집계돼요.</p>
+      <form class="adm-linkgen" id="lgen">
+        <select name="preset">${LINK_PRESETS.map(([s, m, l], i) => `<option value="${i}">${l}</option>`).join("")}</select>
+        <input name="campaign" maxlength="40" placeholder="캠페인 이름 (선택) 예: christmas">
+        <select name="page"><option value="">첫 화면</option><option value="coupon.html">쿠폰 받기</option>${PRODUCTS.map((p) => `<option value="product.html?id=${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
+      </form>
+      <div class="invite-link adm-linkout"><input id="lout" readonly aria-label="만든 링크"><button type="button" class="adm-btn dark" id="lcopy">복사</button></div>
+    </section>`;
+
+  adm().querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
+    salesView.preset = b.dataset.p;
+    if (b.dataset.p === "custom") { salesView.from = from; salesView.to = to; }
+    renderTraffic();
+  }));
+  const apply = adm().querySelector("#sapply");
+  if (apply) apply.onclick = () => { salesView.from = adm().querySelector("#sfrom").value; salesView.to = adm().querySelector("#sto").value; renderTraffic(); };
+  const f = adm().querySelector("#lgen"), out = adm().querySelector("#lout");
+  const make = () => {
+    const [src, med] = LINK_PRESETS[+f.preset.value];
+    const u = new URL(f.page.value || "", base);
+    u.searchParams.set("utm_source", src);
+    u.searchParams.set("utm_medium", med);
+    const camp = f.campaign.value.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9가-힣_-]/g, "");
+    if (camp) u.searchParams.set("utm_campaign", camp);
+    out.value = u.href;
+  };
+  f.addEventListener("input", make);
+  f.addEventListener("change", make);
+  make();
+  adm().querySelector("#lcopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(out.value); } catch { out.select(); document.execCommand("copy"); }
+    toast("링크를 복사했어요");
+  };
+  adm().querySelector("#tcsv").onclick = () => downloadCsv(`traffic-${from}_${to}.csv`, [
+    ["경로", "방문", "가입", "주문(입금 확인)", "매출", "방문→주문(%)"],
+    ...list.map((r) => [channelLabel(r.key), r.visits, r.signups, r.orders, r.amount, r.visits ? Math.round((r.orders / r.visits) * 1000) / 10 : ""]),
+  ]);
 }

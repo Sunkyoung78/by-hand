@@ -35,7 +35,9 @@ function orderError(e) {
   if (/unavailable product/.test(m)) return "판매가 끝났거나 가격이 바뀐 상품이 있어요. 장바구니를 확인해 주세요.";
   if (/coupon expired/.test(m)) return "쿠폰 사용 기한이 지났어요. 쿠폰을 빼고 다시 주문해 주세요.";
   if (/coupon min order/.test(m)) return "쿠폰 최소 주문 금액이 안 돼요.";
-  if (/coupon not needed/.test(m)) return "이미 무료배송이라 무료배송 쿠폰은 쓸 수 없어요.";
+  if (/coupon not needed/.test(m)) return "무료배송 쿠폰은 배송비가 있을 때 한 장만 쓸 수 있어요.";
+  if (/coupon stacking off/.test(m)) return "지금은 쿠폰을 한 장만 쓸 수 있어요. 쿠폰을 다시 골라 주세요.";
+  if (/coupon same kind/.test(m)) return "같은 쿠폰은 한 번에 한 장만 쓸 수 있어요.";
   if (/coupon/.test(m)) return "이 쿠폰은 쓸 수 없어요. (이미 썼거나 중지된 쿠폰)";
   if (/missing field|too long/.test(m)) return "입력한 내용을 다시 확인해 주세요.";
   if (/empty cart|bad qty|duplicate item/.test(m)) return "주문 상품을 다시 확인해 주세요.";
@@ -77,11 +79,16 @@ async function renderCheckout() {
     return;
   }
 
-  let mine = [];
-  try { mine = (await loadMyCoupons()).filter((m) => m.usable); } catch { /* 쿠폰 없이 진행 */ }
+  let mine = [], stacking = false;
+  try {
+    const [all, st] = await Promise.all([loadMyCoupons(), loadShopSettings()]);
+    mine = all.filter((m) => m.usable);
+    stacking = !!st.coupon_stacking;
+  } catch { /* 쿠폰 없이 진행 */ }
   const last = store.get("lastShip", {});
   const name = user.user_metadata?.name || last.buyer_name || "";
-  let couponCode = mine.some((m) => m.coupon_code === co.coupon) ? co.coupon : "";
+  let couponIds = (co.coupons || []).filter((id) => mine.some((m) => m.id === id));
+  if (!stacking) couponIds = couponIds.slice(0, 1);
 
   box.innerHTML = `
     <form class="order-form" id="oform" novalidate>
@@ -128,11 +135,7 @@ async function renderCheckout() {
       ${mine.length ? `
       <section class="o-sec">
         <h3>COUPON <span>쿠폰</span></h3>
-        <select name="coupon" class="o-select" aria-label="쿠폰 선택">
-          <option value="">쿠폰 사용 안 함</option>
-          ${mine.map((m) => `<option value="${esc(m.coupon_code)}">${esc(m.coupon.name)}</option>`).join("")}
-        </select>
-        <p class="cart-coupon-msg" id="cmsg" hidden></p>
+        <div id="cpicker"></div>
       </section>` : ""}
 
       <section class="o-sec">
@@ -162,15 +165,13 @@ async function renderCheckout() {
   const sumEl = box.querySelector("#osum");
   const submit = box.querySelector("#osubmit");
   const lines = items.map((i) => ({ ...i }));
-  if (f.coupon) f.coupon.value = couponCode;
+  const picker = box.querySelector("#cpicker");
 
   function totals() {
     const t = cartTotals(lines);
-    const chosen = mine.find((m) => m.coupon_code === couponCode);
-    const cd = chosen ? couponDiscount(chosen.coupon, t.subtotal, t.shipping) : { ok: false, discount: 0 };
-    const shipDisc = cd.ok && cd.shippingFree ? t.shipping || 0 : 0;
-    const disc = cd.ok ? cd.discount + shipDisc : 0;
-    return { ...t, chosen, cd, disc, total: t.subtotal + (t.shipping || 0) - disc };
+    const cd = applyCoupons(mine, couponIds, t.subtotal, t.shipping);
+    const disc = cd.discount + cd.shipDisc;
+    return { ...t, cd, disc, total: t.subtotal + (t.shipping || 0) - disc };
   }
   function drawSum() {
     const t = totals();
@@ -180,15 +181,14 @@ async function renderCheckout() {
       ${t.disc ? `<div class="cart-sum-discount"><dt>쿠폰 할인</dt><dd>−${won(t.disc)}</dd></div>` : ""}
       <div class="cart-sum-total"><dt>결제 금액</dt><dd>${won(t.total)}</dd></div>`;
     submit.textContent = `${won(t.total)} 주문하기`;
-    const msg = box.querySelector("#cmsg");
-    if (msg) {
-      msg.hidden = !t.chosen;
-      msg.className = "cart-coupon-msg" + (t.cd.ok ? " ok" : "");
-      msg.textContent = t.chosen ? (t.cd.ok ? (t.cd.shippingFree ? "배송비가 무료로 바뀌었어요" : `${won(t.cd.discount)} 할인돼요`) : t.cd.reason || "") : "";
-    }
+    if (picker) picker.innerHTML = couponPickerHtml(mine, couponIds, t.subtotal, t.shipping, stacking);
   }
   drawSum();
-  if (f.coupon) f.coupon.onchange = () => { couponCode = f.coupon.value; drawSum(); };
+  if (picker) picker.addEventListener("change", (e) => {
+    if (!e.target.hasAttribute("data-cpick")) return;
+    couponIds = readCouponPick(e.target, couponIds, stacking);
+    drawSum();
+  });
 
   const same = box.querySelector("#same");
   const copy = () => { if (same.checked) { f.recipient_name.value = f.buyer_name.value; f.recipient_phone.value = f.buyer_phone.value; } };
@@ -218,17 +218,19 @@ async function renderCheckout() {
       zipcode: v("zipcode"), address1: v("address1"), address2: v("address2"),
       request_memo: f.memo_pick.value === "__custom" ? v("request_memo") : f.memo_pick.value,
       depositor_name: v("depositor_name"),
+      source: currentSource().channel, source_detail: currentSource().campaign || currentSource().detail || "",
     };
     busy(f, true, "주문하는 중…");
     try {
       const sb = await getClient();
-      const { data, error } = await sb.rpc("place_order", { p_items: lines.map(({ id, qty }) => ({ id, qty })), p_coupon: couponCode || null, p_order: order });
+      const t = totals();
+      const { data, error } = await sb.rpc("place_order", { p_items: lines.map(({ id, qty }) => ({ id, qty })), p_coupons: t.cd.okIds, p_order: order });
       if (error) throw error;
-      const { request_memo, depositor_name, ...ship } = order;
+      const { request_memo, depositor_name, source, source_detail, ...ship } = order;
       store.set("lastShip", ship);
       saveCart(getCart().filter((c) => !lines.some((l) => l.id === c.id)));
       sessionStorage.removeItem("checkout");
-      sessionStorage.removeItem("cartCoupon");
+      sessionStorage.removeItem("cartCoupons");
       location.replace(`order-detail.html?no=${encodeURIComponent(data.order_no)}&done=1`);
     } catch (err) {
       busy(f, false);
@@ -285,6 +287,7 @@ async function renderOrderDetail() {
         <div><dt>상품 금액</dt><dd>${won(o.subtotal)}</dd></div>
         <div><dt>배송비</dt><dd>${o.shipping_fee ? won(o.shipping_fee) : "무료"}</dd></div>
         ${o.discount ? `<div class="cart-sum-discount"><dt>쿠폰 할인</dt><dd>−${won(o.discount)}</dd></div>` : ""}
+        ${(o.coupons || []).map((c) => `<div class="cart-sum-sub"><dt>· ${esc(c.name)}</dt><dd>−${won(c.discount)}</dd></div>`).join("")}
         <div class="cart-sum-total"><dt>결제 금액</dt><dd>${won(o.total)}</dd></div>
       </dl>
     </section>
@@ -302,7 +305,7 @@ async function renderOrderDetail() {
     </div>`;
   const cancel = box.querySelector("#ocancel");
   if (cancel) cancel.onclick = async () => {
-    if (!confirm("이 주문을 취소할까요?" + (o.coupon_code ? "\n사용한 쿠폰은 다시 쓸 수 있게 돌려드려요." : ""))) return;
+    if (!confirm("이 주문을 취소할까요?" + (o.coupons?.length ? "\n사용한 쿠폰은 다시 쓸 수 있게 돌려드려요." : ""))) return;
     cancel.disabled = true;
     const { error: err } = await sb.rpc("cancel_my_order", { p_order_no: o.order_no });
     if (err) { cancel.disabled = false; return alert(orderError(err)); }

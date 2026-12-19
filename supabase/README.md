@@ -5,6 +5,9 @@
 1. `01_coupons.sql` – 쿠폰(coupons), 회원이 받은 쿠폰(user_coupons), 기본 쿠폰 3종
 2. `02_admin_orders.sql` – 관리자(admins), 주문(orders), 관리자 전용 함수
 3. `03_place_order.sql` – 주문 가격 기준(shop_products, shop_settings), 주문하기·주문 취소 함수
+4. `04_referral_stacking.sql` – 지인 소개(추천 코드·보상), 쿠폰 중복 사용 설정, 주문하기(쿠폰 여러 장)
+5. `05_sales.sql` – 매출 집계용 입금일 기록
+6. `06_traffic.sql` – 유입경로(방문 기록·집계), 주문·가입 경로 (주문하기 함수 최신판 포함)
 
 그다음:
 - 관리자 지정: `insert into public.admins(user_id) select id from auth.users where email = '관리자 이메일';`

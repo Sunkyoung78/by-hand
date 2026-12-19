@@ -156,6 +156,7 @@ async function renderJoin() {
       <label><span>EMAIL <span class="req">*</span></span><input name="email" type="email" autocomplete="email" required></label>
       <label><span>PASSWORD <span class="req">*</span></span><input name="password" type="password" autocomplete="new-password" placeholder="8자 이상" required></label>
       <label><span>PASSWORD CONFIRM <span class="req">*</span></span><input name="password2" type="password" autocomplete="new-password" required></label>
+      <label><span>추천인 코드 <span class="muted">(선택) 지인에게 받은 코드가 있으면 넣어 주세요</span></span><input name="ref" maxlength="12" autocomplete="off" value="${esc((new URLSearchParams(location.search).get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, ""))}" placeholder="예: AB12CD"></label>
 
       <div class="agree">
         <label class="check"><input type="checkbox" id="agree-all"> <strong>전체 동의</strong></label>
@@ -189,12 +190,17 @@ async function renderJoin() {
     if (password.length < 8) return formMsg(form, "비밀번호는 8자 이상으로 정해 주세요.");
     if (password !== password2) return formMsg(form, "비밀번호 확인이 맞지 않아요.");
     if (!items.every((i) => i.checked)) return formMsg(form, "필수 항목에 모두 동의해 주세요.");
+    const ref = form.ref.value.trim().toUpperCase();
     formMsg(form, ""); busy(form, true, "가입 중…");
     try {
       const sb = await getClient();
+      if (ref) {
+        const { data: okRef } = await sb.rpc("check_referral_code", { p_code: ref });
+        if (!okRef) { busy(form, false); return formMsg(form, "추천인 코드를 찾을 수 없어요. 코드를 확인하거나 비워 두세요."); }
+      }
       const { data, error } = await sb.auth.signUp({
         email, password,
-        options: { data: { name, agreed_at: new Date().toISOString() }, emailRedirectTo: pagePath("login.html") },
+        options: { data: { name, agreed_at: new Date().toISOString(), signup_source: currentSource().channel, ...(ref ? { ref_code: ref } : {}) }, emailRedirectTo: pagePath("login.html") },
       });
       if (error) throw error;
       // 이미 가입된 이메일이면 Supabase가 빈 identities 를 돌려줘요
@@ -290,6 +296,9 @@ async function renderMypage() {
     <h3 class="my-sub" id="my-coupons">COUPON</h3>
     <div id="my-coupon-list"><p class="empty-note small">쿠폰을 불러오는 중…</p></div>
 
+    <h3 class="my-sub" id="my-invite">INVITE FRIENDS</h3>
+    <div id="my-invite-box"><p class="empty-note small">불러오는 중…</p></div>
+
     <h3 class="my-sub">MODIFY</h3>
     <form class="auth-form" id="name-form" novalidate>
       <label>NAME<input name="name" value="${esc(user.user_metadata?.name || "")}" required></label>
@@ -304,7 +313,8 @@ async function renderMypage() {
     <div class="my-bottom"><button class="btn-dark" id="logout">LOGOUT</button></div>`;
   if (typeof renderMyCoupons === "function") renderMyCoupons(box.querySelector("#my-coupon-list"));
   if (typeof renderMyOrders === "function") renderMyOrders(box.querySelector("#my-order-list"));
-  if (/^#my-(coupons|orders)$/.test(location.hash)) box.querySelector(location.hash).scrollIntoView();
+  if (typeof renderInvite === "function") renderInvite(box.querySelector("#my-invite-box"));
+  if (/^#my-(coupons|orders|invite)$/.test(location.hash)) box.querySelector(location.hash).scrollIntoView();
   const sb = await getClient();
   const nameForm = box.querySelector("#name-form");
   nameForm.onsubmit = async (e) => {

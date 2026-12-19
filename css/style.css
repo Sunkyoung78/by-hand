@@ -402,3 +402,35 @@ body.is-listing .home-only { display: none; }
   .order-page { padding-left: 8px; padding-right: 8px; }
   .o-pay-guide { padding: 18px 16px; }
 }
+
+/* ===== 쿠폰 고르기 · 친구 초대 ===== */
+.cpick-head { font-size: 11px; color: #999; margin-bottom: 8px; }
+.cpick-list { display: flex; flex-direction: column; gap: 6px; }
+.cpick { display: grid; grid-template-columns: 18px 64px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e5e5e5; background: #fff; cursor: pointer; font-size: 12px; color: #555; }
+.cpick:has(> .cpick-n:only-of-type) { grid-template-columns: 18px 1fr; }
+.cpick.on { border-color: var(--text-dark); }
+.cpick.no { color: #bbb; cursor: default; }
+.cpick input { accent-color: var(--accent); margin: 0; }
+.cpick-v { font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.cpick.no .cpick-v { color: #bbb; }
+.cpick-n small { display: block; font-size: 11px; color: #aaa; }
+.cpick-r { font-size: 11px; text-align: right; color: #c0392b; }
+.cpick-r.ok { color: #2e7d5b; font-weight: 700; }
+.cpick.no .cpick-r { color: #bbb; }
+.cart-coupon { align-items: start; }
+.cart-sum .cart-sum-sub { padding: 0 0 2px 8px; font-size: 11px; color: #aaa; }
+.cart-sum .cart-sum-sub dd { color: #aaa; }
+.invite { padding: 18px; background: var(--side-bg); font-size: 12px; color: #777; line-height: 1.7; }
+.invite-lead strong { color: var(--text-strong); }
+.invite-code { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 10px; }
+.invite-code span { font-size: 11px; color: #999; }
+.invite-code strong { font-size: 22px; letter-spacing: .18em; color: var(--text-strong); }
+.invite-link { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.invite-link input { height: 40px; padding: 0 10px; border: 1px solid #ddd; background: #fff; font: inherit; font-size: 11px; color: #777; min-width: 0; }
+.invite-link .btn-dark { height: 40px; padding: 0 16px; font-size: 11px; letter-spacing: .06em; }
+.invite-count { margin-top: 10px; font-size: 12px; }
+.invite-count strong { color: var(--text-strong); }
+@media (max-width: 1024px) {
+  .cpick { grid-template-columns: 18px 54px 1fr; }
+  .cpick-r { grid-column: 2 / -1; text-align: left; }
+}

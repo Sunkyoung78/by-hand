@@ -113,3 +113,51 @@ body.admin-body { padding: 0; background: #f6f6f6; color: #555; font-size: 13px;
   .adm-toolbar { flex-wrap: wrap; }
   .adm-toolbar input[type=search] { max-width: none; flex-basis: 100%; }
 }
+/* 설정 · 스위치 */
+.adm-settings { background: #fff; border: 1px solid #eee; margin-bottom: 16px; }
+.adm-set { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 20px; }
+.adm-set + .adm-set { border-top: 1px solid #f1f1f1; }
+.adm-set strong { color: #222; font-size: 13px; }
+.adm-set p { font-size: 12px; color: #999; margin-top: 3px; line-height: 1.6; }
+.adm-set select { height: 36px; padding: 0 10px; border: 1px solid #ddd; background: #fff; font: inherit; max-width: 280px; }
+.adm-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+.adm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.adm-switch span { width: 42px; height: 24px; border-radius: 12px; background: #ccc; position: relative; transition: .2s; }
+.adm-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
+.adm-switch input:checked + span { background: #333; }
+.adm-switch input:checked + span::after { left: 21px; }
+.adm-switch input:focus-visible + span { outline: 2px solid #333; outline-offset: 2px; }
+.adm-switch em { font-style: normal; font-size: 12px; color: #444; min-width: 40px; }
+.st-ref { background: #e3eefb; color: #2f6299; }
+/* 매출 */
+.adm-card.static:hover { border-color: #eee; }
+.adm-range { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+.adm-range[hidden] { display: none; }
+.adm-range input { height: 32px; padding: 0 8px; border: 1px solid #ddd; background: #fff; font: inherit; }
+.adm-box.mt, .mt { margin-top: 12px; }
+.adm-scroll.flat { border: 0; }
+.adm-table tfoot td { border-top: 1px solid #ddd; font-weight: 700; color: #222; background: #fafafa; }
+.adm-table tr.zero td { color: #bbb; }
+.share { display: inline-block; width: 70px; height: 6px; background: #f1f1f1; border-radius: 3px; vertical-align: middle; overflow: hidden; }
+.share i { display: block; height: 100%; background: #555; border-radius: 3px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; stroke: none; stroke-width: 0; fill: none; }
+.chart svg text { stroke: none; }
+.chart .g { stroke: #eee; stroke-width: 1; fill: none; }
+.chart .g.base { stroke: #ccc; }
+.chart .ax { font-size: 11px; fill: #999; }
+.chart .b { fill: #666; }
+.chart .hit { fill: transparent; }
+.chart .bar.on .b { fill: #222; }
+.chart .bar.on .hit { fill: rgba(0, 0, 0, .03); }
+.chart-tip { position: absolute; top: 0; transform: translateX(-50%); background: #222; color: #fff; font-size: 12px; line-height: 1.6; padding: 8px 12px; pointer-events: none; white-space: nowrap; }
+.chart-tip strong { color: #fff; }
+@media (max-width: 900px) {
+  .adm-set { flex-direction: column; align-items: flex-start; }
+  .adm-set select { max-width: none; width: 100%; }
+}
+.adm-linkgen { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.adm-linkgen select, .adm-linkgen input { height: 36px; padding: 0 10px; border: 1px solid #ddd; background: #fff; font: inherit; min-width: 0; }
+.adm-linkout { margin-top: 8px; }
+.adm-linkout input { font-family: ui-monospace, Menlo, Consolas, monospace; }
+@media (max-width: 900px) { .adm-linkgen { grid-template-columns: 1fr; } }

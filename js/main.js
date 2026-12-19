@@ -337,5 +337,47 @@ function renderDetail() {
     .concat(PRODUCTS.filter((x) => x.id !== p.id && x.category !== p.category)).slice(0, 3));
 }
 
+// ----- 유입경로 기록 -----
+// 손님이 어디서 왔는지(인스타그램·네이버·구글 등) 방문당 한 번 기록해요. 이름·이메일·IP는 남기지 않아요.
+// 가입·주문 때도 마지막 유입경로(30일 유지)를 함께 저장해서 관리자 페이지 '유입경로'에서 봐요.
+const CHANNELS = { instagram: "인스타그램", naver: "네이버", google: "구글", kakao: "카카오·다음", facebook: "페이스북", youtube: "유튜브", referral: "지인 소개", other: "기타 사이트", direct: "직접 방문", unknown: "기록 없음" };
+const channelLabel = (k) => CHANNELS[k] || k;
+function detectSource() {
+  const q = new URLSearchParams(location.search);
+  const alias = { ig: "instagram", insta: "instagram", fb: "facebook", kakaotalk: "kakao", daum: "kakao", yt: "youtube", blog: "naver" };
+  const utm = (q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+  if (utm) return { channel: alias[utm] || utm, detail: (q.get("utm_medium") || "").slice(0, 120), campaign: (q.get("utm_campaign") || "").slice(0, 80) };
+  if (q.get("ref")) return { channel: "referral", detail: "", campaign: "" };
+  let host = "";
+  try { host = document.referrer ? new URL(document.referrer).hostname : ""; } catch { host = ""; }
+  if (!host || host === location.hostname) return null;
+  const rules = [[/(^|\.)instagram\.com$/, "instagram"], [/(^|\.)naver\.(com|me)$/, "naver"], [/(^|\.)google\./, "google"], [/(^|\.)(daum\.net|kakao\.com)$/, "kakao"], [/(^|\.)(facebook\.com|fb\.me)$/, "facebook"], [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"]];
+  const hit = rules.find(([re]) => re.test(host));
+  return { channel: hit ? hit[1] : "other", detail: host.slice(0, 120), campaign: "" };
+}
+const currentSource = () => store.get("bh_src", { channel: "direct", detail: "" });
+function trackVisit() {
+  if (document.body.classList.contains("admin-body")) return;
+  let src = null;
+  try { src = detectSource(); } catch { src = null; }
+  const now = Date.now(), saved = store.get("bh_src", null);
+  if (src) store.set("bh_src", { ...src, at: now });
+  else if (!saved || now - saved.at > 30 * 864e5) store.set("bh_src", { channel: "direct", detail: "", campaign: "", at: now });
+  try { if (sessionStorage.getItem("bh_visit")) return; sessionStorage.setItem("bh_visit", "1"); } catch { return; }
+  if (!window.AUTH?.supabaseUrl || !AUTH.anonKey) return;
+  const v = src || { channel: "direct", detail: "", campaign: "" };
+  fetch(`${AUTH.supabaseUrl}/rest/v1/visits`, {
+    method: "POST",
+    keepalive: true,
+    headers: { apikey: AUTH.anonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({
+      channel: v.channel, detail: v.detail || null, campaign: v.campaign || null,
+      landing: (location.pathname.split("/").pop() || "index.html").slice(0, 120),
+      device: matchMedia("(max-width: 1024px)").matches ? "mobile" : "pc",
+    }),
+  }).catch(() => {});
+}
+
 renderHeader();
 renderFooter();
+trackVisit();

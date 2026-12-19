@@ -4,7 +4,10 @@ function renderCart() {
   const el = document.getElementById("cart");
   const picked = new Set(getCart().map((i) => i.id)); // 처음엔 전부 선택
   // 쿠폰: 로그인한 회원이 받은 쿠폰 중 쓸 수 있는 것 (한 주문에 한 장)
-  const cp = { state: authReady() ? "loading" : "off", list: [], code: sessionStorage.getItem("cartCoupon") || "" };
+  let saved = [];
+  try { saved = JSON.parse(sessionStorage.getItem("cartCoupons")) || []; } catch { /* 없음 */ }
+  const cp = { state: authReady() ? "loading" : "off", list: [], ids: saved, stacking: false };
+  const saveIds = () => sessionStorage.setItem("cartCoupons", JSON.stringify(cp.ids));
 
   function draw() {
     const cart = getCart();
@@ -22,11 +25,10 @@ function renderCart() {
 
     const sel = lines.filter((l) => picked.has(l.id));
     const t = cartTotals(sel);
-    const chosen = cp.list.find((m) => m.coupon_code === cp.code);
-    const cd = chosen && sel.length ? couponDiscount(chosen.coupon, t.subtotal, t.shipping) : { ok: false, discount: 0 };
-    const shipping = cd.ok && cd.shippingFree ? 0 : t.shipping;
-    const total = t.subtotal - (cd.ok ? cd.discount : 0) + (shipping || 0);
-    const shipText = cd.ok && cd.shippingFree ? "무료 (쿠폰)" : t.shipping == null ? "주문 시 안내" : t.shipping === 0 ? (sel.length ? "무료" : "0원") : won(t.shipping);
+    const cd = sel.length ? applyCoupons(cp.list, cp.ids, t.subtotal, t.shipping) : { discount: 0, shippingFree: false };
+    const shipping = cd.shippingFree ? 0 : t.shipping;
+    const total = t.subtotal - cd.discount + (shipping || 0);
+    const shipText = cd.shippingFree ? "무료 (쿠폰)" : t.shipping == null ? "주문 시 안내" : t.shipping === 0 ? (sel.length ? "무료" : "0원") : won(t.shipping);
     const allOn = sel.length === lines.length;
 
     el.innerHTML = `
@@ -55,11 +57,11 @@ function renderCart() {
             <button type="button" class="cart-remove" data-remove aria-label="${esc(l.product.name)} 삭제">${icon.close}</button>
           </li>`).join("")}
       </ul>
-      ${couponBox(t, chosen, cd)}
+      ${couponBox(t)}
       <dl class="cart-sum">
         <div><dt>상품 금액</dt><dd>${won(t.subtotal)}</dd></div>
         <div><dt>배송비</dt><dd>${shipText}</dd></div>
-        ${cd.ok && cd.discount ? `<div class="cart-sum-discount"><dt>쿠폰 할인</dt><dd>−${won(cd.discount)}</dd></div>` : ""}
+        ${cd.discount ? `<div class="cart-sum-discount"><dt>쿠폰 할인</dt><dd>−${won(cd.discount)}</dd></div>` : ""}
         <div class="cart-sum-total"><dt>합계</dt><dd>${won(total)}${shipping == null && sel.length ? ' <small>(배송비 별도)</small>' : ""}</dd></div>
       </dl>
       ${SHOP.freeShippingOver != null && SHOP.shippingFee != null && t.subtotal > 0 && t.subtotal < SHOP.freeShippingOver
@@ -70,37 +72,33 @@ function renderCart() {
       </div>`;
   }
 
-  function couponBox(t, chosen, cd) {
+  function couponBox(t) {
     if (cp.state === "off") return "";
     let body;
     if (cp.state === "loading") body = `<span class="muted">쿠폰을 확인하는 중…</span>`;
     else if (cp.state === "guest") body = `<span class="muted"><a href="login.html?next=cart.html">로그인</a>하면 쿠폰을 쓸 수 있어요.</span>`;
     else if (cp.state === "error") body = `<span class="muted">쿠폰을 불러오지 못했어요.</span>`;
     else if (!cp.list.length) body = `<span class="muted">사용할 수 있는 쿠폰이 없어요. <a href="coupon.html">쿠폰 받기 →</a></span>`;
-    else body = `
-      <select data-coupon aria-label="쿠폰 선택">
-        <option value="">쿠폰을 선택하세요 (${cp.list.length}장)</option>
-        ${cp.list.map((m) => {
-          const r = couponDiscount(m.coupon, t.subtotal, t.shipping);
-          return `<option value="${esc(m.coupon_code)}" ${m.coupon_code === cp.code ? "selected" : ""} ${r.ok || m.coupon_code === cp.code ? "" : "disabled"}>${esc(m.coupon.name)}${r.ok ? "" : ` — ${esc(r.reason)}`}</option>`;
-        }).join("")}
-      </select>
-      ${chosen && !cd.ok && cd.reason ? `<p class="cart-coupon-msg">${esc(cd.reason)}</p>` : ""}
-      ${chosen && cd.ok ? `<p class="cart-coupon-msg ok">${cd.shippingFree ? "배송비가 무료로 바뀌었어요" : `${won(cd.discount)} 할인돼요`} · ${fmtDate(chosen.expires)}까지</p>` : ""}`;
+    else body = couponPickerHtml(cp.list, cp.ids, t.subtotal, t.shipping, cp.stacking);
     return `<div class="cart-coupon"><span class="cart-coupon-label">COUPON</span><div>${body}</div></div>`;
   }
   if (cp.state === "loading") {
     currentUser()
-      .then((u) => (u ? loadMyCoupons().then((all) => { cp.list = all.filter((m) => m.usable); cp.state = "ready"; }) : (cp.state = "guest")))
+      .then((u) => (u ? Promise.all([loadMyCoupons(), loadShopSettings()]).then(([all, st]) => { cp.list = all.filter((m) => m.usable); cp.stacking = !!st.coupon_stacking; cp.state = "ready"; }) : (cp.state = "guest")))
       .catch(() => (cp.state = "error"))
-      .then(() => { if (!cp.list.some((m) => m.coupon_code === cp.code)) cp.code = ""; draw(); });
+      .then(() => {
+        cp.ids = cp.ids.filter((id) => cp.list.some((m) => m.id === id));
+        if (!cp.stacking) cp.ids = cp.ids.slice(0, 1);
+        saveIds();
+        draw();
+      });
   }
 
   // 선택한 상품 + 쿠폰을 들고 주문서로
   function goCheckout() {
     const items = getCart().filter((i) => picked.has(i.id)).map(({ id, qty }) => ({ id, qty }));
     if (!items.length) return toast("주문할 상품을 선택해 주세요");
-    sessionStorage.setItem("checkout", JSON.stringify({ items, coupon: cp.code || "" }));
+    sessionStorage.setItem("checkout", JSON.stringify({ items, coupons: cp.ids }));
     location.href = "order.html";
   }
 
@@ -125,7 +123,7 @@ function renderCart() {
     if (t.hasAttribute("data-all")) { t.checked ? getCart().forEach((i) => picked.add(i.id)) : picked.clear(); }
     else if (t.hasAttribute("data-pick")) { t.checked ? picked.add(id) : picked.delete(id); }
     else if (t.type === "number") setQty(id, +t.value);
-    else if (t.hasAttribute("data-coupon")) { cp.code = t.value; t.value ? sessionStorage.setItem("cartCoupon", t.value) : sessionStorage.removeItem("cartCoupon"); }
+    else if (t.hasAttribute("data-cpick")) { cp.ids = readCouponPick(t, cp.ids, cp.stacking); saveIds(); }
     draw();
   });
   // 다른 탭에서 바뀌면 다시 그리기 (새로 담긴 상품은 선택된 상태로)
