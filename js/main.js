@@ -16,6 +16,19 @@ function addToCart(id, qty = 1) {
   document.querySelectorAll(".cart-count").forEach((el) => (el.textContent = cartCount()));
   toast("장바구니에 담았어요 🛒");
 }
+// 장바구니 한 줄씩 상품 정보와 합쳐서 돌려줘요 (없어진 상품은 빼요)
+function cartLines(cart = store.get("cart", [])) {
+  return cart.map((i) => ({ ...i, product: PRODUCTS.find((p) => p.id === i.id) })).filter((i) => i.product);
+}
+function orderTotals(lines) {
+  const subtotal = lines.reduce((s, i) => s + i.product.price * i.qty, 0);
+  const free = SHOP.freeShippingOver != null && subtotal >= SHOP.freeShippingOver;
+  const shipping = subtotal === 0 || free ? 0 : SHOP.shippingFee || 0;
+  return { subtotal, shipping, total: subtotal + shipping };
+}
+function updateCartBadge() {
+  document.querySelectorAll(".cart-count").forEach((el) => (el.textContent = cartCount()));
+}
 function toast(msg) {
   let t = document.querySelector(".toast");
   if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
@@ -48,7 +61,7 @@ function renderHeader() {
         <a href="#" aria-label="검색">${icon.search}</a>
         ${instaUrl() ? `<a href="${instaUrl()}" target="_blank" rel="noopener" aria-label="인스타그램">${icon.insta}</a>` : ""}
         <a href="#" aria-label="마이페이지">${icon.user}</a>
-        <a href="#" aria-label="장바구니" class="cart">${icon.cart}<span class="cart-count">${cartCount()}</span></a>
+        <a href="cart.html" aria-label="장바구니" class="cart">${icon.cart}<span class="cart-count">${cartCount()}</span></a>
         <span class="lang">🇰🇷 KR ⌄</span>
       </div>
       <button class="menu-toggle" aria-label="메뉴">☰</button>
@@ -265,7 +278,7 @@ function renderDetail() {
   el.querySelectorAll(".qty button").forEach((b) => (b.onclick = () => { input.value = +input.value + +b.dataset.q; update(); }));
   input.oninput = update;
   el.querySelector(".add-cart").onclick = () => addToCart(p.id, +input.value);
-  el.querySelector(".buy").onclick = () => toast("결제 기능은 준비 중이에요");
+  el.querySelector(".buy").onclick = () => { location.href = `checkout.html?buy=${p.id}&qty=${+input.value}`; };
   renderGrid("related", PRODUCTS.filter((x) => x.id !== p.id).slice(0, 4));
 }
 

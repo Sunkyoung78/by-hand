@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주문서 · By Hand</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://js.tosspayments.com/v2/standard"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="page">
+    <div class="section-title">
+      <h2>Order</h2>
+      <p>주문서 작성</p>
+    </div>
+
+    <div class="test-notice" id="test-notice" hidden>
+      🧪 <strong>테스트 결제 모드</strong>예요. 결제창은 실제처럼 열리지만 돈은 빠져나가지 않아요.
+    </div>
+
+    <div class="checkout" id="checkout">
+      <form class="checkout-form" id="order-form" novalidate>
+        <h3>주문 상품</h3>
+        <ul class="order-lines" id="order-lines"></ul>
+
+        <h3>주문자 정보</h3>
+        <label>이름 <span class="req">*</span><input name="name" autocomplete="name" required></label>
+        <label>휴대폰 번호 <span class="req">*</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" required></label>
+        <label>이메일<input name="email" type="email" autocomplete="email" placeholder="주문 안내를 받을 이메일"></label>
+
+        <h3>배송지</h3>
+        <label class="check"><input type="checkbox" id="same-as-buyer" checked> 주문자 정보와 같아요</label>
+        <div id="receiver-fields" hidden>
+          <label>받는 분 <span class="req">*</span><input name="receiver" autocomplete="shipping name"></label>
+          <label>받는 분 연락처 <span class="req">*</span><input name="receiverPhone" type="tel" inputmode="numeric"></label>
+        </div>
+        <div class="addr-row">
+          <label>우편번호 <span class="req">*</span><input name="zip" autocomplete="shipping postal-code" required></label>
+          <button type="button" class="btn-line small" id="find-addr">주소 검색</button>
+        </div>
+        <label>주소 <span class="req">*</span><input name="addr1" autocomplete="shipping address-line1" required></label>
+        <label>상세 주소<input name="addr2" autocomplete="shipping address-line2" placeholder="동, 호수 등"></label>
+        <label>배송 메모<input name="memo" placeholder="예: 문 앞에 놓아 주세요"></label>
+      </form>
+
+      <aside class="checkout-side">
+        <div class="summary">
+          <h3>결제 금액</h3>
+          <dl class="summary-dl" id="totals"></dl>
+        </div>
+        <h3>결제 수단</h3>
+        <div id="payment-method"></div>
+        <div id="agreement"></div>
+        <p class="pay-error" id="pay-error" hidden></p>
+        <button class="btn-fill pay-btn" id="pay-btn" disabled>결제하기</button>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/shop.js"></script>
+  <script>renderCheckout();</script>
+</body>
+</html>
