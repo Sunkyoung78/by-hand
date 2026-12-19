@@ -64,6 +64,7 @@ body { padding: 0 var(--side-w); }
 .util { display: flex; gap: 18px; }
 .util a { font-size: 10px; letter-spacing: .1em; color: #888; display: inline-flex; align-items: center; gap: 3px; }
 .util a:hover { color: #000; }
+.util .insta-link svg { width: 15px; height: 15px; }
 .cart-count { display: inline-block; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 9px; line-height: 15px; text-align: center; letter-spacing: 0; }
 .icon-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-dark); }
 .icon-btn svg { width: 22px; height: 22px; }

@@ -35,6 +35,10 @@ const icon = {
   insta: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>',
 };
 const instaUrl = () => (SHOP.instagram ? `https://www.instagram.com/${SHOP.instagram}/` : "");
+// 인스타그램 링크: 계정이 있으면 새 창으로 열고, 아직 없으면 '준비 중' 안내를 띄워요.
+const instaAttrs = () => (instaUrl()
+  ? `href="${instaUrl()}" target="_blank" rel="noopener"`
+  : `href="#" data-soon="인스타그램"`);
 const soon = (what) => toast(`${what} 기능은 준비 중이에요`);
 
 // 왼쪽 메뉴 (PC: 왼쪽 고정 / 모바일: 서랍 메뉴)
@@ -48,7 +52,7 @@ function navHtml() {
       <li><a href="index.html#best">BEST</a></li>
       <li><a href="index.html#products">NEW ARRIVALS</a></li>
       <li><a href="index.html#gallery">GALLERY</a></li>
-      ${instaUrl() ? `<li><a href="${instaUrl()}" target="_blank" rel="noopener">INSTAGRAM</a></li>` : ""}
+      <li><a ${instaAttrs()}>INSTAGRAM</a></li>
     </ul>
     <form class="side-search" action="index.html" role="search">
       <input name="q" placeholder="SEARCH" aria-label="상품 검색">
@@ -83,6 +87,7 @@ function renderHeader() {
     <button class="m-only icon-btn" id="open-drawer" aria-label="메뉴">${icon.menu}</button>
     <a href="index.html" class="logo m-only"><span class="logo-main">BY HAND</span></a>
     <ul class="util">
+      <li><a ${instaAttrs()} class="insta-link" aria-label="인스타그램">${icon.insta}</a></li>
       <li class="pc-only"><a href="#" data-soon="로그인">LOGIN</a></li>
       <li class="pc-only"><a href="#" data-soon="회원가입">JOIN</a></li>
       <li><a href="#" data-soon="장바구니" class="cart-link"><span class="pc-only">CART</span><span class="m-only">${icon.cart}</span><span class="cart-count">${cartCount()}</span></a></li>
@@ -126,7 +131,7 @@ function renderFooter() {
       <li><a href="#" data-soon="이용약관">AGREEMENT</a></li>
       <li><a href="#" data-soon="개인정보처리방침"><strong>PRIVACY POLICY</strong></a></li>
       <li><a href="#" data-soon="이용 안내">STORE GUIDE</a></li>
-      ${instaUrl() ? `<li><a href="${instaUrl()}" target="_blank" rel="noopener">INSTAGRAM</a></li>` : ""}
+      <li><a ${instaAttrs()}>INSTAGRAM</a></li>
     </ul>
     <p class="footer-info">
       <span>COMPANY <b>${SHOP.name}</b></span>
@@ -216,11 +221,13 @@ function renderInsta(id) {
   const handle = document.getElementById("insta-handle");
   const follow = document.getElementById("insta-follow");
   const url = instaUrl();
-  if (handle) handle.textContent = SHOP.instagram ? `@${SHOP.instagram}` : "Instagram (입력 예정)";
+  if (handle) handle.textContent = SHOP.instagram ? `@${SHOP.instagram}` : "Instagram · 계정 준비 중";
   if (follow) {
-    follow.hidden = !url;
+    follow.hidden = false;
     follow.href = url || "#";
-    follow.innerHTML = `${icon.insta} FOLLOW @${esc(SHOP.instagram)}`;
+    if (!url) follow.removeAttribute("target");
+    follow.innerHTML = url ? `${icon.insta} FOLLOW @${esc(SHOP.instagram)}` : `${icon.insta} FOLLOW US ON INSTAGRAM`;
+    follow.onclick = url ? null : (e) => { e.preventDefault(); soon("인스타그램"); };
   }
   const posts = (window.INSTAGRAM_POSTS || []).filter(Boolean).slice(0, 6);
   if (posts.length) {
