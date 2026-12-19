@@ -37,7 +37,7 @@ button { font: inherit; cursor: pointer; background: none; border: 0; color: inh
 .logo { display: flex; flex-direction: column; align-items: center; color: var(--pink); line-height: 1; }
 .logo-sub { font-size: 10px; letter-spacing: .25em; font-weight: 700; margin-bottom: 4px; }
 .logo-main { font-family: var(--display); font-size: 46px; letter-spacing: .01em; -webkit-text-stroke: 1px var(--pink-deep); }
-.logo-since { margin-top: 6px; font-size: 9px; letter-spacing: .2em; background: var(--pink); color: #fff; padding: 2px 8px; border-radius: 8px; }
+.logo-since { margin-top: 6px; font-size: 10px; letter-spacing: .08em; background: var(--pink); color: #fff; padding: 2px 8px; border-radius: 8px; }
 .header-icons { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 14px; }
 .header-icons svg { width: 22px; height: 22px; fill: none; stroke: var(--pink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .header-icons a { position: relative; display: block; }
@@ -174,4 +174,33 @@ button { font: inherit; cursor: pointer; background: none; border: 0; color: inh
   .insta-grid { grid-template-columns: repeat(3, 1fr); padding: 0 16px; gap: 6px; }
   .footer-cols { grid-template-columns: 1fr; }
   .detail-wrap { grid-template-columns: 1fr; gap: 30px; padding: 30px 16px; }
+}
+
+/* ===== 메인 배너 (HTML) ===== */
+.banner { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 24px; aspect-ratio: 950 / 520; padding: 40px 44px; background: var(--bg); overflow: hidden; }
+.banner-text { display: flex; flex-direction: column; gap: 10px; }
+.banner-kicker { font-size: 12px; letter-spacing: .3em; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+.banner-title { font-family: var(--display); font-weight: 400; font-size: 54px; line-height: 1.02; color: var(--accent); }
+.banner-sub { font-size: 17px; color: #555; }
+.banner-more { margin-top: 18px; align-self: flex-start; font-size: 12px; letter-spacing: .15em; color: #fff; background: var(--accent); padding: 9px 18px; border-radius: 20px; }
+.banner-imgs { display: grid; gap: 12px; height: 100%; min-height: 0; }
+.banner-imgs img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+.banner-imgs.n2 { grid-template-columns: 1fr 1fr; }
+.banner-imgs.n2 img { height: 78%; align-self: center; }
+.banner-imgs.n3 { grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; }
+.banner-imgs.n3 img:first-child { grid-row: span 2; }
+.banner:hover .banner-more { filter: brightness(1.08); }
+
+/* ===== 카테고리 탭 ===== */
+.cat-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -12px auto 36px; padding: 0 16px; }
+.cat-tabs a { padding: 7px 16px; border-radius: 20px; font-size: 13px; color: #777; background: #f6f6f6; }
+.cat-tabs a.on, .cat-tabs a:hover { background: var(--pink); color: #fff; }
+
+@media (max-width: 768px) {
+  .banner { grid-template-columns: 1fr; aspect-ratio: auto; padding: 28px 22px; gap: 18px; }
+  .banner-title { font-size: 36px; }
+  .banner-sub { font-size: 15px; }
+  .banner-more { margin-top: 6px; }
+  .banner-imgs { height: 240px; gap: 8px; }
+  .banner-imgs.n2 img { height: 100%; }
 }

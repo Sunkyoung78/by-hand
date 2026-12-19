@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mellow Craft · 핸드메이드 공예 쇼핑몰</title>
-  <meta name="description" content="손으로 만든 공예 소품과 DIY 키트를 파는 핸드메이드 쇼핑몰">
+  <title>By Hand · 핸드메이드 소품샵</title>
+  <meta name="description" content="By Hand — 라탄, 뜨개, 린넨으로 손수 만든 핸드메이드 소품샵">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,16 +16,17 @@
 
     <!-- 혜택 안내 -->
     <section class="benefit">
-      <p class="benefit-text">✿ 멜로우크래프트 고객님을 위한 ✿<br><strong>다양한 사은품과 등급별 혜택</strong>을 안내해 드려요 :D</p>
-      <a href="#" class="pill-btn">VARIOUS GIFTS AND BENEFITS. 🎁 CLICK</a>
+      <p class="benefit-text">✿ 손으로 만드는 소품샵 ✿<br><strong>하나하나 엮고, 뜨고, 바느질해서</strong> 만들었어요 :D</p>
+      <a href="#products" class="pill-btn">VIEW ALL HANDMADE ITEMS. 🧺 CLICK</a>
     </section>
 
     <!-- 신상품 -->
-    <section class="section">
+    <section class="section" id="products">
       <div class="section-title">
         <h2>New items</h2>
-        <p>신상 아이템</p>
+        <p id="list-title">전체 상품</p>
       </div>
+      <nav class="cat-tabs" id="cat-tabs"></nav>
       <ul class="product-grid" id="new-items"></ul>
     </section>
 
@@ -58,7 +59,7 @@
     <section class="section">
       <div class="section-title">
         <h2>Instagram</h2>
-        <p>@mellowcraft</p>
+        <p id="insta-handle"></p>
       </div>
       <ul class="insta-grid" id="insta"></ul>
     </section>
@@ -70,8 +71,8 @@
   <script src="js/main.js"></script>
   <script>
     renderBanners();
-    renderGrid("new-items", PRODUCTS);
-    renderCarousel("best-items", [...PRODUCTS].sort((a, b) => b.likes - a.likes));
+    renderProductList();
+    renderCarousel("best-items", BEST.map(byId));
     renderInsta("insta");
   </script>
 </body>

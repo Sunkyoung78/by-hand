@@ -1,76 +1,61 @@
-// ===== 상품 데이터 =====
-// 실제 사진이 준비되면 image 경로만 바꾸면 됩니다. (예: "images/products/p01.jpg")
-// price: 판매가, originalPrice: 할인 전 가격(할인 없으면 null)
+// ===== 쇼핑몰 정보 =====
 window.SHOP = {
-  name: "Mellow Craft",
-  nameKo: "멜로우크래프트",
-  since: "SINCE 2026",
+  name: "By Hand",
+  tagline: "핸드메이드 소품샵",
+  instagram: "", // 예: "byhand_official" (비워 두면 '입력 예정'으로 표시)
+  shippingInfo: "(입력 예정)", // 예: "3,000원 (50,000원 이상 무료)"
 };
 
+// ===== 카테고리 =====
 window.CATEGORIES = [
-  { id: "knit", label: "🧸 뜨개·인형" },
-  { id: "resin", label: "💎 레진아트" },
-  { id: "beads", label: "📿 비즈공예" },
-  { id: "ceramic", label: "🏺 도자기" },
-  { id: "flower", label: "🌸 압화·플라워" },
-  { id: "candle", label: "🕯️ 캔들·디퓨저" },
-  { id: "wood", label: "🪵 우드공예" },
-  { id: "tool", label: "✂️ 도구·포장" },
+  { id: "rattan", label: "🧺 라탄공예" },
+  { id: "knit", label: "🧶 뜨개" },
+  { id: "fabric", label: "🧵 린넨·패브릭" },
+  { id: "pouch", label: "👝 파우치" },
 ];
 
+// ===== 상품 =====
+// price: 판매가 / originalPrice: 할인 전 가격 (할인 없으면 null)
+// 사진은 images/products/ 폴더에 있어요. 정사각형(900×900)으로 맞춰 두었어요.
+// desc(설명)는 사진을 보고 쓴 초안이에요. 소재·크기 등을 자유롭게 고쳐 주세요.
 window.PRODUCTS = [
-  {
-    id: "p01", category: "resin", name: "레진 꽃잎 키링",
-    price: 8900, originalPrice: null, likes: 12, isNew: true,
-    image: "images/products/p01.svg",
-    desc: "말린 꽃잎을 투명 레진에 담아 만든 키링이에요. 하나하나 손으로 만들어 꽃잎 모양이 조금씩 달라요.",
-  },
-  {
-    id: "p02", category: "beads", name: "파스텔 비즈 팔찌 키트",
-    price: 9600, originalPrice: 12000, likes: 8, isNew: true,
-    image: "images/products/p02.svg",
-    desc: "파스텔톤 유리 비즈와 우레탄 줄, 설명서가 함께 들어 있는 DIY 키트예요. 팔찌 2개를 만들 수 있어요.",
-  },
-  {
-    id: "p03", category: "ceramic", name: "미니 도자기 화병",
-    price: 18000, originalPrice: null, likes: 21, isNew: true,
-    image: "images/products/p03.svg",
-    desc: "물레로 빚어 구운 손바닥만 한 화병이에요. 드라이플라워 한두 송이를 꽂기 좋아요.",
-  },
-  {
-    id: "p04", category: "wood", name: "마크라메 벽걸이",
-    price: 24000, originalPrice: null, likes: 5, isNew: true,
-    image: "images/products/p04.svg",
-    desc: "면 로프를 손으로 매듭지어 만든 벽걸이예요. 원목 봉이 함께 들어 있어요.",
-  },
-  {
-    id: "p05", category: "knit", name: "뜨개 토끼 인형 키링",
-    price: 11900, originalPrice: 15000, likes: 34, isNew: true,
-    image: "images/products/p05.svg",
-    desc: "보송한 실로 한 코씩 뜬 토끼 키링이에요. 가방이나 파우치에 달기 좋은 크기예요.",
-  },
-  {
-    id: "p06", category: "flower", name: "압화 엽서 세트 (5장)",
-    price: 6500, originalPrice: null, likes: 3, isNew: true,
-    image: "images/products/p06.svg",
-    desc: "직접 말린 들꽃을 올려 만든 엽서 5장 세트예요. 봉투가 함께 들어 있어요.",
-  },
-  {
-    id: "p07", category: "wood", name: "우드 버닝 코스터 2종",
-    price: 9800, originalPrice: null, likes: 9, isNew: true,
-    image: "images/products/p07.svg",
-    desc: "원목에 인두로 그림을 새긴 코스터 2개 세트예요.",
-  },
-  {
-    id: "p08", category: "candle", name: "라벤더 소이 캔들",
-    price: 11200, originalPrice: 14000, likes: 17, isNew: true,
-    image: "images/products/p08.svg",
-    desc: "소이 왁스와 라벤더 향으로 만든 캔들이에요. 약 25시간 동안 탈 수 있어요.",
-  },
-];
+  { id: "ribbon-keyring", category: "fabric", name: "린넨 리본 키링", price: 25000, originalPrice: null, likes: 0,
+    desc: "린넨 리본에 진주 비즈 줄과 스마일 꽃, 곰돌이 참을 달아 만든 키링이에요." },
+  { id: "rattan-mirror", category: "rattan", name: "다각 라탄 거울", price: 55000, originalPrice: null, likes: 0,
+    desc: "라탄을 땋아 테두리를 두른 육각 거울이에요." },
+  { id: "linen-apron", category: "fabric", name: "체크 린넨 앞치마", price: 40000, originalPrice: null, likes: 0,
+    desc: "블루 체크 린넨으로 만든 앞치마예요. 앞주머니가 달려 있어요." },
+  { id: "quilted-pouch", category: "pouch", name: "퀼팅 파우치", price: 35000, originalPrice: null, likes: 0,
+    desc: "블랙 퀼팅 원단으로 만든 파우치에 손뜨개 눈꽃 장식을 달았어요." },
+  { id: "rattan-tray", category: "rattan", name: "타원 라탄 트레이", price: 65000, originalPrice: null, likes: 0,
+    desc: "라탄을 촘촘히 엮어 만든 타원형 트레이예요." },
+  { id: "round-basket", category: "rattan", name: "원형 바구니", price: 40000, originalPrice: null, likes: 0,
+    desc: "원목 바닥 위로 라탄을 엮어 올린 원형 바구니예요." },
+  { id: "petal-basket", category: "rattan", name: "꽃잎 바구니", price: 55000, originalPrice: null, likes: 0,
+    desc: "가장자리가 꽃잎처럼 물결치는 라탄 바구니예요." },
+  { id: "ruffle-holder", category: "rattan", name: "러플 다용도 꽂이", price: 55000, originalPrice: null, likes: 0,
+    desc: "윗부분을 러플 모양으로 엮은 라탄 꽂이예요. 필기구나 드라이플라워를 꽂아 두기 좋아요." },
+  { id: "mocha-knit-bag", category: "knit", name: "모카 뜨개 가방", price: 95000, originalPrice: null, likes: 0,
+    desc: "모카색 실로 한 코씩 떠서 만든 손가방이에요." },
+  { id: "lace-doily", category: "knit", name: "레이스 도일리", price: 10000, originalPrice: null, likes: 0,
+    desc: "꽃 모양으로 뜬 레이스 도일리예요. 컵받침이나 장식용으로 쓰기 좋아요." },
+  { id: "waterproof-pouch", category: "pouch", name: "방수 파우치", price: 40000, originalPrice: null, likes: 0,
+    desc: "방수 원단으로 만든 넉넉한 크기의 파우치예요." },
+  { id: "linen-check-bag", category: "fabric", name: "린넨 체크 가방", price: 40000, originalPrice: null, likes: 0,
+    desc: "체크 린넨으로 만든 손가방이에요." },
+].map((p) => ({ ...p, image: `images/products/${p.id}.jpg` }));
 
+// '카테고리 베스트'에 보여 줄 상품 (순서대로)
+window.BEST = ["mocha-knit-bag", "ruffle-holder", "ribbon-keyring", "quilted-pouch",
+  "petal-basket", "linen-check-bag", "lace-doily", "rattan-mirror"];
+
+// ===== 메인 배너 =====
+// images: 배너에 보여 줄 상품 id (2~3개)
 window.BANNERS = [
-  { image: "images/banners/b01.svg", alt: "뜨개 인형 키링 컬렉션", link: "product.html?id=p05" },
-  { image: "images/banners/b02.svg", alt: "꽃잎 레진 키트", link: "product.html?id=p01" },
-  { image: "images/banners/b03.svg", alt: "미니 도자기", link: "product.html?id=p03" },
+  { title: "Rattan Collection", sub: "손으로 엮은 라탄 바구니와 소품", bg: "#f5ede1", color: "#b5895a",
+    images: ["petal-basket", "ruffle-holder", "rattan-mirror"], link: "index.html?cat=rattan" },
+  { title: "Knit & Lace", sub: "한 코씩 떠서 만든 가방과 도일리", bg: "#fbeee8", color: "#c98a7a",
+    images: ["mocha-knit-bag", "lace-doily"], link: "index.html?cat=knit" },
+  { title: "Linen Days", sub: "린넨으로 만든 가방 · 앞치마 · 키링", bg: "#e9eff8", color: "#5f82c0",
+    images: ["linen-check-bag", "linen-apron", "ribbon-keyring"], link: "index.html?cat=fabric" },
 ];

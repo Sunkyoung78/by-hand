@@ -35,17 +35,16 @@ function renderHeader() {
   const el = document.getElementById("site-header");
   if (!el) return;
   el.innerHTML = `
-  <div class="top-bar">💗 신상품 및 혜택을 안내해 드려요! 💗 <button class="top-bar-close" aria-label="닫기">✕</button></div>
+  <div class="top-bar">🤍 손으로 만든 소품을 소개해요 · ${SHOP.name} 🤍 <button class="top-bar-close" aria-label="닫기">✕</button></div>
   <header class="header">
     <div class="header-inner">
       <a href="index.html" class="logo">
-        <span class="logo-sub">DIY HANDMADE SHOP</span>
+        <span class="logo-sub">HANDMADE SHOP</span>
         <span class="logo-main">${SHOP.name}</span>
-        <span class="logo-since">${SHOP.since}</span>
+        <span class="logo-since">${SHOP.tagline}</span>
       </a>
       <div class="header-icons">
         <a href="#" aria-label="검색">${icon.search}</a>
-        <a href="#" aria-label="혜택" class="gift">${icon.gift}<span class="point-badge">+ 1,000</span></a>
         <a href="#" aria-label="마이페이지">${icon.user}</a>
         <a href="#" aria-label="장바구니" class="cart">${icon.cart}<span class="cart-count">${cartCount()}</span></a>
         <span class="lang">🇰🇷 KR ⌄</span>
@@ -54,8 +53,8 @@ function renderHeader() {
     </div>
     <nav class="gnb">
       <ul>
-        ${CATEGORIES.map((c) => `<li><a href="index.html#${c.id}">${c.label}</a></li>`).join("")}
-        <li><a href="#">게시판 메뉴</a></li>
+        ${CATEGORIES.map((c) => `<li><a href="index.html?cat=${c.id}#products">${c.label}</a></li>`).join("")}
+        <li><a href="index.html#products">✨ 전체 상품</a></li>
       </ul>
     </nav>
   </header>
@@ -83,13 +82,12 @@ function renderFooter() {
         <h4>C / S CENTER</h4>
         <p>배송 · 교환 반품 · 제품 문의</p>
         <a href="#" class="kakao-btn">카카오톡 상담하기</a>
-        <p>토/일 · 법정공휴일 휴무</p>
         <p class="phone">000-0000-0000</p>
-        <p>OPEN / 10:00 AM - 5 PM<br>BREAK / 12:00 PM - 1:00 PM<br>SAT, SUN, HOLIDAY OFF</p>
+        <p>운영 시간 : (입력 예정)</p>
       </div>
       <div class="footer-col wide">
         <h4>COMPANY</h4>
-        <p>상호 : ${SHOP.nameKo} (입력 예정) &nbsp; 대표자 : (입력 예정) &nbsp; 전화 : 000-0000-0000</p>
+        <p>상호 : ${SHOP.name} &nbsp; 대표자 : (입력 예정) &nbsp; 전화 : 000-0000-0000</p>
         <p>주소 : (입력 예정)</p>
         <p>사업자등록번호 : 000-00-00000 &nbsp; 통신판매업 신고 : (입력 예정)</p>
         <p>개인정보보호책임자 : (입력 예정)</p>
@@ -143,9 +141,34 @@ function bindLikes(root) {
   }));
 }
 
+const byId = (id) => PRODUCTS.find((p) => p.id === id);
+
 function renderBanners() {
   const el = document.getElementById("banners");
-  el.innerHTML = BANNERS.map((b) => `<a href="${b.link}"><img src="${b.image}" alt="${b.alt}"></a>`).join("");
+  el.innerHTML = BANNERS.map((b) => `
+    <a href="${b.link}#products" class="banner" style="--bg:${b.bg};--accent:${b.color}">
+      <div class="banner-text">
+        <span class="banner-kicker">${SHOP.name}</span>
+        <strong class="banner-title">${b.title}</strong>
+        <span class="banner-sub">${b.sub}</span>
+        <span class="banner-more">SHOP NOW →</span>
+      </div>
+      <div class="banner-imgs n${b.images.length}">
+        ${b.images.map((id) => `<img src="${byId(id).image}" alt="${byId(id).name}">`).join("")}
+      </div>
+    </a>`).join("");
+}
+
+// 메인의 상품 목록 (?cat=rattan 처럼 카테고리로 거를 수 있어요)
+function renderProductList() {
+  const cat = new URLSearchParams(location.search).get("cat");
+  const c = CATEGORIES.find((x) => x.id === cat);
+  const list = c ? PRODUCTS.filter((p) => p.category === c.id) : PRODUCTS;
+  document.getElementById("list-title").textContent = c ? c.label : "전체 상품";
+  const tabs = document.getElementById("cat-tabs");
+  tabs.innerHTML = [{ id: "", label: "전체" }, ...CATEGORIES].map((x) =>
+    `<a href="index.html${x.id ? `?cat=${x.id}` : ""}#products" class="${(x.id || null) === (c ? c.id : null) ? "on" : ""}">${x.label}</a>`).join("");
+  renderGrid("new-items", list);
 }
 
 function renderGrid(id, list) {
@@ -173,8 +196,11 @@ function renderCarousel(id, list) {
 
 function renderInsta(id) {
   const el = document.getElementById(id);
-  const imgs = [...PRODUCTS, ...PRODUCTS].slice(0, 12);
-  el.innerHTML = imgs.map((p) => `<li><a href="#"><img src="${p.image}" alt="" loading="lazy"></a></li>`).join("");
+  const handle = document.getElementById("insta-handle");
+  const url = SHOP.instagram ? `https://www.instagram.com/${SHOP.instagram}/` : "#";
+  if (handle) handle.textContent = SHOP.instagram ? `@${SHOP.instagram}` : "인스타그램 계정 (입력 예정)";
+  el.innerHTML = PRODUCTS.slice(0, 12).map((p) =>
+    `<li><a href="${SHOP.instagram ? url : `product.html?id=${p.id}`}"><img src="${p.image}" alt="${p.name}" loading="lazy"></a></li>`).join("");
 }
 
 function renderDetail() {
@@ -195,8 +221,8 @@ function renderDetail() {
       </p>
       <p class="detail-desc">${p.desc}</p>
       <dl class="detail-meta">
-        <dt>배송비</dt><dd>3,000원 (50,000원 이상 구매 시 무료)</dd>
-        <dt>적립금</dt><dd>${won(Math.round(p.price * 0.01))} (1%)</dd>
+        <dt>배송비</dt><dd>${SHOP.shippingInfo}</dd>
+        <dt>제작</dt><dd>${SHOP.name} 핸드메이드</dd>
       </dl>
       <div class="qty">
         <button data-q="-1" aria-label="수량 빼기">−</button><input type="number" value="1" min="1" aria-label="수량"><button data-q="1" aria-label="수량 더하기">+</button>
