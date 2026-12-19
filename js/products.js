@@ -9,6 +9,15 @@ window.SHOP = {
   shippingInfo: "(입력 예정)", // 예: "3,000원 (50,000원 이상 무료)"
 };
 
+// ===== 로그인 (Supabase) =====
+// Supabase 프로젝트를 만든 뒤 Project Settings → API(또는 Data API)에서 두 값을 복사해 넣으세요.
+// anonKey(publishable key)는 공개돼도 괜찮은 키예요. 'service_role'(secret) 키는 절대 넣지 마세요.
+// 비워 두면 로그인 화면에 '준비 중' 안내가 떠요. 자세한 설정은 README의 '로그인' 부분을 보세요.
+window.AUTH = {
+  supabaseUrl: "",  // 예: "https://abcdefghijk.supabase.co"
+  anonKey: "",      // 예: "eyJhbGciOi..." 또는 "sb_publishable_..."
+};
+
 // ===== 인스타그램 게시물 =====
 // 메인 'Instagram' 칸에 보여 줄 게시물 주소를 넣으면, 인스타그램 공식 임베드로 실제 게시물이 보여요.
 // 게시물 주소는 인스타그램 앱에서 게시물 ⋯ → '링크 복사'로 얻을 수 있어요. (최대 6개 권장, 공개 계정만 가능)

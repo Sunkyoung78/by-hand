@@ -208,3 +208,35 @@ body.is-listing .home-only { display: none; }
   .detail-wrap { grid-template-columns: 1fr; gap: 24px; padding: 0 0 0; }
   .detail-info { padding: 0 14px; }
 }
+
+/* ===== 로그인 · 회원가입 · 마이페이지 ===== */
+.auth-page { max-width: 400px; margin: 0 auto; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form + .auth-form { margin-top: 26px; }
+.auth-form label { display: flex; flex-direction: column; gap: 6px; font-size: 10px; letter-spacing: .12em; color: #888; }
+.auth-form input:not([type=checkbox]) { height: 42px; padding: 0 12px; border: 1px solid #ddd; font: inherit; font-size: 13px; letter-spacing: 0; color: var(--text-strong); background: #fff; }
+.auth-form input:focus { outline: none; border-color: #999; }
+.auth-form .req { color: #c0392b; }
+.form-actions { display: flex; flex-direction: column; margin-top: 6px; }
+.form-actions button { width: 100%; }
+.form-actions button:disabled { opacity: .5; cursor: default; }
+.form-msg { font-size: 12px; color: #c0392b; line-height: 1.6; }
+.form-msg.ok { color: #2e7d5b; }
+.form-msg[hidden] { display: none; }
+.auth-links { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font-size: 11px; color: #999; }
+.auth-links a { color: #666; text-decoration: underline; text-underline-offset: 3px; }
+.auth-help { font-size: 12px; color: #777; line-height: 1.7; }
+.agree { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.agree .check { flex-direction: row; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0; color: #555; }
+.agree-detail { display: grid; grid-template-columns: 64px 1fr; gap: 4px 8px; margin: -2px 0 2px 22px; padding: 10px 12px; background: var(--side-bg); font-size: 11px; color: #888; }
+.agree-detail dt { color: #666; }
+.auth-notice { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #777; }
+.auth-notice .btn-line { margin-top: 14px; display: inline-flex; align-items: center; padding: 0 40px; }
+.my-hello { text-align: center; font-size: 14px; color: #555; margin-bottom: 20px; }
+.my-hello strong { color: var(--text-strong); font-weight: 500; }
+.my-table { margin-bottom: 10px; }
+.my-sub { margin: 40px 0 14px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--text-dark); }
+.empty-note.small { padding: 14px 0; text-align: left; font-size: 12px; }
+.my-bottom { margin-top: 40px; }
+.my-bottom button { width: 100%; }
+.drawer-account { margin-bottom: 28px; }

@@ -88,11 +88,11 @@ function renderHeader() {
     <a href="index.html" class="logo m-only"><span class="logo-main">BY HAND</span></a>
     <ul class="util">
       <li><a ${instaAttrs()} class="insta-link" aria-label="인스타그램">${icon.insta}</a></li>
-      <li class="pc-only"><a href="#" data-soon="로그인">LOGIN</a></li>
-      <li class="pc-only"><a href="#" data-soon="회원가입">JOIN</a></li>
+      <li class="pc-only"><a href="login.html" class="acc-login">LOGIN</a></li>
+      <li class="pc-only"><a href="join.html" class="acc-join">JOIN</a></li>
       <li><a href="#" data-soon="장바구니" class="cart-link"><span class="pc-only">CART</span><span class="m-only">${icon.cart}</span><span class="cart-count">${cartCount()}</span></a></li>
       <li class="pc-only"><a href="#" data-soon="주문 조회">ORDER</a></li>
-      <li class="pc-only"><a href="#" data-soon="마이페이지">MY SHOP</a></li>
+      <li class="pc-only"><a href="mypage.html" class="acc-my">MY SHOP</a></li>
     </ul>
   </header>
 
@@ -100,6 +100,11 @@ function renderHeader() {
     <div class="drawer-panel">
       <button class="icon-btn drawer-close" id="close-drawer" aria-label="닫기">${icon.close}</button>
       <a href="index.html" class="logo"><span class="logo-main">BY HAND</span><span class="logo-sub">${SHOP.tagline}</span></a>
+      <ul class="side-menu drawer-account">
+        <li><a href="login.html" class="acc-login">LOGIN</a></li>
+        <li><a href="join.html" class="acc-join">JOIN</a></li>
+        <li><a href="mypage.html" class="acc-my">MY SHOP</a></li>
+      </ul>
       <nav>${navHtml()}</nav>
       ${infoHtml()}
     </div>

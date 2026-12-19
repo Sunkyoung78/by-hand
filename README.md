@@ -12,6 +12,9 @@ HTML/CSS/JS로만 만든 정적 사이트예요. 빌드 과정이 없고, GitHub
 | `product.html` | 상품 상세 페이지 (`product.html?id=p01`) |
 | `js/products.js` | **쇼핑몰 정보·상품·카테고리·배너 데이터 (주로 여기만 고치면 됩니다)** |
 | `js/main.js` | 헤더, 푸터, 상품 카드, 장바구니 동작 |
+| `js/auth.js` | 로그인·회원가입·비밀번호 찾기·마이페이지 (Supabase) |
+| `login.html` `join.html` `reset.html` `mypage.html` | 회원 페이지 |
+| `assets/vendor/` | Supabase 공식 라이브러리 (MIT) |
 | `css/style.css` | 디자인. 맨 위 `:root`에서 색상과 양옆 메뉴 폭을 바꿀 수 있어요 |
 | `images/products/` | 상품 사진 (900 × 900 정사각형, 파일 이름 = 상품 id) |
 
@@ -32,6 +35,25 @@ HTML/CSS/JS로만 만든 정적 사이트예요. 빌드 과정이 없고, GitHub
    → 인스타그램 공식 임베드로 실제 게시물이 보여요. 공개 계정의 게시물만 보여요.
 
 게시물 주소를 비워 두면 상품 사진으로 채워져요.
+
+## 로그인 (Supabase) 설정
+
+로그인·회원가입 화면은 만들어 두었고, Supabase 프로젝트를 연결하면 바로 동작해요. 연결 전에는 '회원 기능은 준비 중이에요'가 보여요.
+
+1. https://supabase.com 에서 가입하고 **New project**를 만들어요. (Region은 Seoul 추천, 무료 플랜으로 충분해요)
+2. **Project Settings → API(Data API)** 에서 두 값을 복사해 `js/products.js`의 `AUTH`에 넣어요.
+   - `Project URL` → `supabaseUrl`
+   - `anon public` 키(또는 `publishable` 키) → `anonKey`
+   - ⚠️ `service_role`/`secret` 키는 절대 넣지 마세요. 사이트에 넣으면 누구나 볼 수 있어요.
+3. **Authentication → URL Configuration**
+   - Site URL: `https://sunkyoung78.github.io/by-hand/`
+   - Redirect URLs에 추가: `https://sunkyoung78.github.io/by-hand/**`
+4. **Authentication → Sign In / Providers → Email**이 켜져 있는지 확인해요.
+   - "Confirm email"을 켜 두면 가입 후 인증 메일의 링크를 눌러야 로그인할 수 있어요. (권장)
+5. (권장) 기본 메일 발송은 시간당 몇 통으로 제한돼 있어요. 실제 운영 전에 **Authentication → Emails → SMTP Settings**에서 메일 발송 서비스를 연결하고, 메일 문구를 한국어로 바꿔 주세요.
+
+회원 정보(이름·이메일)는 Supabase의 Authentication → Users에서 볼 수 있어요.
+가입 화면의 개인정보 수집·이용 동의 문구는 실제 개인정보처리방침에 맞게 확인해 주세요.
 
 ## 아직 채워야 할 것
 
