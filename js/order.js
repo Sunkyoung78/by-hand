@@ -56,7 +56,7 @@ function findAddress(form) {
   }).open();
   if (window.daum?.Postcode) return open();
   const s = document.createElement("script");
-  s.src = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+  s.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
   s.onload = open;
   s.onerror = () => { toast("주소 검색을 불러오지 못했어요. 직접 입력해 주세요"); form.address1.focus(); };
   document.head.appendChild(s);
