@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mellow Craft · 핸드메이드 공예 쇼핑몰</title>
+  <meta name="description" content="손으로 만든 공예 소품과 DIY 키트를 파는 핸드메이드 쇼핑몰">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- 메인 배너 -->
+    <section class="banners" id="banners"></section>
+
+    <!-- 혜택 안내 -->
+    <section class="benefit">
+      <p class="benefit-text">✿ 멜로우크래프트 고객님을 위한 ✿<br><strong>다양한 사은품과 등급별 혜택</strong>을 안내해 드려요 :D</p>
+      <a href="#" class="pill-btn">VARIOUS GIFTS AND BENEFITS. 🎁 CLICK</a>
+    </section>
+
+    <!-- 신상품 -->
+    <section class="section">
+      <div class="section-title">
+        <h2>New items</h2>
+        <p>신상 아이템</p>
+      </div>
+      <ul class="product-grid" id="new-items"></ul>
+    </section>
+
+    <!-- 카테고리 베스트 -->
+    <section class="section section-pink">
+      <div class="section-title">
+        <h2>Category best</h2>
+        <p>카테고리별 추천 아이템</p>
+      </div>
+      <div class="carousel">
+        <button class="carousel-arrow prev" aria-label="이전">‹</button>
+        <div class="carousel-viewport">
+          <ul class="carousel-track" id="best-items"></ul>
+        </div>
+        <button class="carousel-arrow next" aria-label="다음">›</button>
+      </div>
+    </section>
+
+    <!-- 상품 후기 -->
+    <section class="section">
+      <div class="section-title">
+        <h2>Photo review</h2>
+        <p>상품 후기</p>
+      </div>
+      <p class="empty-note">아직 등록된 후기가 없어요. 첫 후기를 남겨 주세요!</p>
+      <div class="center"><a href="#" class="more-btn">more view</a></div>
+    </section>
+
+    <!-- 인스타그램 -->
+    <section class="section">
+      <div class="section-title">
+        <h2>Instagram</h2>
+        <p>@mellowcraft</p>
+      </div>
+      <ul class="insta-grid" id="insta"></ul>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    renderBanners();
+    renderGrid("new-items", PRODUCTS);
+    renderCarousel("best-items", [...PRODUCTS].sort((a, b) => b.likes - a.likes));
+    renderInsta("insta");
+  </script>
+</body>
+</html>
